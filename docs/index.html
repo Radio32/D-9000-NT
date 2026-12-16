@@ -207,6 +207,11 @@ button.tab.on { background: var(--surface); }
 .kithead { display: grid; grid-template-columns: minmax(0, 320px) auto; justify-content: space-between; gap: 12px; align-items: end; }
 @media (max-width: 760px) { .kithead { grid-template-columns: minmax(0, 1fr); } }
 #kitNote:empty, #patStatus:empty, #unused:empty { display: none; }
+.kitline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 24px; align-items: center; }
+@media (max-width: 760px) { .kitline { grid-template-columns: minmax(0, 1fr); } }
+.slot-edits { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.slot-edits .btn { padding: 3px 7px; }
+.btn[aria-pressed="true"]:not(.primary) { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .meter { display: grid; gap: 4px; }
 .bar { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--accent); width: 0; }
@@ -314,16 +319,23 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
             </div>
           </div>
           <p class="status" id="kitNote" role="status" aria-live="polite"></p>
-          <div class="meter"><div class="bar"><span id="memBar"></span></div><span class="help" id="memText"></span></div>
+          <div class="kitline">
+            <div class="meter"><div class="bar"><span id="memBar"></span></div><span class="help" id="memText"></span></div>
+            <div class="btnrow"><span class="help">All drums:</span>
+              <button class="btn small" id="allTrim" type="button" aria-pressed="false">Trim silence</button>
+              <button class="btn small" id="allNorm" type="button" aria-pressed="false">Normalise</button></div>
+          </div>
           <div class="slots" id="slots"></div>
+          <p class="help"><b>Trim silence</b> cuts the silence before and after a sound, so it plays at once and takes less memory. <b>Normalise</b> makes it as loud as it can be without distorting, so a quiet hi-hat gets as loud as the kick. Press again to undo; after saving, the change stays.</p>
           <p class="help" id="unused"></p>
           <details class="opts"><summary>When adding sounds</summary>
             <div class="optrow">
               <label><input type="checkbox" id="optTrim" autocomplete="off"> Trim silence</label>
               <label><input type="checkbox" id="optMono" autocomplete="off"> Make mono if both sides are the same</label>
-              <label><input type="checkbox" id="optNorm" autocomplete="off"> Normalise to −0.3 dB</label>
+              <label><input type="checkbox" id="optNorm" autocomplete="off"> Normalise</label>
               <label><input type="checkbox" id="optRate" autocomplete="off"> Convert to 48 kHz</label>
             </div>
+            <p class="help">Trim silence and Normalise here are the same as the buttons on each sound, switched on from the start.</p>
             <p class="help">WAV files the NT can play are copied as they are unless you tick something. AIFF, MP3, FLAC and others are converted to WAV.</p>
           </details>
         </div>
@@ -1316,6 +1328,7 @@ var PDSynth = (function () {
  *   { name, orig (its name on the SD card, or null), files: [file], extras: [{ path, file }] }
  * and a file
  *   { name, orig (its name on the SD card, or null), blob: () => Promise of a Blob }
+ * A file with .edited has other sound than on the SD card (Trim silence, Normalise).
  * Nothing is written before save().
  */
 "use strict";
@@ -1421,7 +1434,7 @@ var Card = (function () {
     return (kit.origFiles || []).filter(function (n) { return !kit.files.some(function (f) { return same(f.name, n); }); });
   }
   function kitChanged(kit) {
-    return kit.orig !== kit.name || removedFiles(kit).length > 0 || kit.files.some(function (f) { return f.orig !== f.name; });
+    return kit.orig !== kit.name || removedFiles(kit).length > 0 || kit.files.some(function (f) { return f.orig !== f.name || f.edited; });
   }
   function changes(card) {
     var out = { added: [], renamed: [], edited: [], removed: card.removed.slice(), moved: [], lib: card.lib.dirty };
@@ -1474,7 +1487,7 @@ var Card = (function () {
   async function saveKit(card, kit) {
     // everything to write is in memory first: a file may replace the one it was made from
     var writes = [];
-    for (var f of kit.files) if (f.orig !== f.name || kit.orig === null) writes.push({ f: f, blob: new Blob([await (await f.blob()).arrayBuffer()]) });
+    for (var f of kit.files) if (f.orig !== f.name || f.edited || kit.orig === null) writes.push({ f: f, blob: new Blob([await (await f.blob()).arrayBuffer()]) });
     var gone = removedFiles(kit), dir;
     if (kit.orig !== null && kit.orig !== kit.name) {
       var old = await card.own.getDirectoryHandle(kit.orig), from = old, temp = null;
@@ -1488,10 +1501,10 @@ var Card = (function () {
       dir = await card.own.getDirectoryHandle(kit.name, { create: true });
       await copyFolder(from, dir);
       await removeEntry(card.own, temp || kit.orig);
-      for (var u of kit.files) if (u.orig === u.name) Object.assign(u, onCard(await dir.getFileHandle(u.name)));
+      for (var u of kit.files) if (u.orig === u.name && !u.edited) Object.assign(u, onCard(await dir.getFileHandle(u.name)));
     } else dir = await card.own.getDirectoryHandle(kit.name, { create: true });
     kit.orig = kit.name;
-    for (var w of writes) { var h = await writeFile(dir, w.f.name, w.blob); Object.assign(w.f, onCard(h)); }
+    for (var w of writes) { var h = await writeFile(dir, w.f.name, w.blob); Object.assign(w.f, onCard(h), { edited: false, edits: null, raw: null }); }
     for (var n of gone) await removeEntry(dir, n);
     kit.origFiles = kit.files.map(function (x) { return x.name; });
   }
@@ -1765,6 +1778,7 @@ var App = (function () {
     $("kitNone").hidden = !!k; $("kitBody").hidden = !k;
     if (!k) return;
     if (document.activeElement !== $("kitName")) $("kitName").value = k.name;
+    renderKitEdits(k);
     var a = assigned(k), box = $("slots");
     box.replaceChildren();
     VOICES.forEach(function (v) { box.append(slot(k, v, a[v], turn)); });
@@ -1785,6 +1799,13 @@ var App = (function () {
     var pick = el("input"); pick.type = "file"; pick.hidden = true; pick.accept = "audio/*,.wav,.aif,.aiff,.aifc"; pick.id = "pick-" + v;
     pick.addEventListener("change", function () { if (pick.files[0]) put(k, v, pick.files[0]); });
     if (f) {
+      var tools = el("div", "slot-edits");
+      [["trim", "Trim silence"], ["normalise", "Normalise"]].forEach(function (t) {
+        var b = button(t[1], "", function () { var on = {}; on[t[0]] = !(f.edits && f.edits[t[0]]); editSounds(k, [f], on); });
+        b.setAttribute("aria-pressed", !!(f.edits && f.edits[t[0]]));
+        b.setAttribute("aria-label", t[1] + ", " + Kit.TITLES[v]);
+        tools.append(b);
+      });
       var wave = el("button", "wave"), canvas = el("canvas"), src = el("span", "src", f.name), line = el("span", null, " ");
       wave.type = "button"; wave.title = "Play"; wave.setAttribute("aria-label", "Play " + Kit.TITLES[v]);
       wave.append(canvas); wave.addEventListener("click", function () { play(f); });
@@ -1792,12 +1813,13 @@ var App = (function () {
       body.append(wave, src, line);
       info(f).then(function (x) {
         if (turn !== drawn) return;
-        if (x.error) { line.className = "error"; line.textContent = x.error; return; }
+        if (x.error) { line.className = "error"; line.textContent = x.error; tools.remove(); return; }
         line.textContent = fmtSecs(x.frames / x.rate) + " · " + x.rate / 1000 + " kHz · " + x.bits + "-bit · " + (x.channels === 2 ? "stereo" : "mono");
         sound(f).then(function (snd) { if (turn === drawn) drawWave(canvas, snd); }, function () {});
       });
       var hear = button("▶", "", function () { play(f); });
       hear.title = "Play"; hear.setAttribute("aria-label", "Play " + Kit.TITLES[v]);
+      body.append(tools);
       act.append(hear, button("Replace…", "", function () { pick.click(); }), button("Remove", "danger", function () { take(k, v, f); }));
     } else {
       var drop = el("button", "drop", "Drop a sound here, or click to choose one");
@@ -1869,14 +1891,75 @@ var App = (function () {
     return out;
   }
 
+  // ---------------------------------------------------------------- trim and normalise
+
+  /*
+   * Switches edits on or off for some sounds: { trim: bool, normalise: bool }. The sound as it was is
+   * kept until it's saved, and every edit is made from it, so switching off brings it back.
+   */
+  async function editSound(f, change) {
+    var want = Object.assign({ trim: false, normalise: false }, f.edits, change), notes = [];
+    if (!f.raw) { var b = await f.blob(); f.raw = new Blob([await b.arrayBuffer()], { type: "audio/wav" }); }
+    var snd = PDAudio.read(new Uint8Array(await f.raw.arrayBuffer()));
+    if (!snd || !snd.channels.length || !snd.channels[0].length) throw new Error("It can't be read.");
+    var out = snd, len = function (s) { return s.channels[0].length; };
+    if (want.trim) {
+      var t = PDAudio.trim(snd);
+      if (len(snd) - len(t) > snd.rate / 1000) { out = t; notes.push("trimmed " + fmtSecs((len(snd) - len(t)) / snd.rate)); }
+      else { want.trim = false; if (change.trim) notes.push("no silence to trim"); }
+    }
+    if (want.normalise) {
+      var p = PDAudio.peak(out), db = p > 0 ? -0.3 - 20 * Math.log10(p) : 0;
+      if (db >= 0.1) { out = PDAudio.prepare(out, { normalise: true }).sound; notes.push("+" + db.toFixed(1) + " dB"); }
+      else { want.normalise = false; if (change.normalise) notes.push("already at full level"); }
+    }
+    var blob = out === snd ? f.raw : new Blob([PDAudio.encodeWav(out, PDAudio.outputBits(snd), 1)], { type: "audio/wav" });
+    f.edits = want; f.edited = out !== snd;
+    f.blob = function () { return Promise.resolve(blob); };
+    f.info = f.sound = null;
+    return notes;
+  }
+  var editing = false;
+  async function editSounds(k, files, change) {
+    if (editing || busy) return;
+    editing = true;
+    stopSound();
+    var lines = [], failed = [], which = "trim" in change ? "trim" : "normalise", on = change[which];
+    for (var f of files) {
+      try {
+        if (files.length > 1 && (await info(f)).error) continue;
+        var n = await editSound(f, change);
+        if (files.length === 1) lines.push(f.name + ": " + (n.length ? n.join(", ") : "as it was"));
+        else if (on && f.edits[which]) lines.push(f.name + " " + n[which === "trim" ? 0 : n.length - 1]);
+      } catch (e) { failed.push(f.name); }
+    }
+    editing = false;
+    say("kitNote", failed.length ? "Couldn't edit " + failed.join(", ") + "." : files.length === 1 ? lines[0] + "." :
+      !on ? (which === "trim" ? "Trim silence" : "Normalise") + " is off for all drums." : lines.length ? lines.join(" · ") + "." :
+      which === "trim" ? "There's no silence to trim in this kit." : "All drums are at full level already.", failed.length ? "err" : "ok");
+    changed(); renderKit();
+  }
+  function kitSounds(k) { var a = assigned(k); return VOICES.map(function (v) { return a[v]; }).filter(Boolean); }
+  function renderKitEdits(k) {
+    [["allTrim", "trim"], ["allNorm", "normalise"]].forEach(function (x) {
+      var on = kitSounds(k).some(function (f) { return f.edits && f.edits[x[1]]; });
+      $(x[0]).setAttribute("aria-pressed", on); $(x[0]).disabled = !kitSounds(k).length;
+    });
+  }
+  function editKit(which) {
+    var k = kit(), on = {}, id = which === "trim" ? "allTrim" : "allNorm";
+    on[which] = $(id).getAttribute("aria-pressed") !== "true";
+    editSounds(k, kitSounds(k), on);
+  }
+
   // ---------------------------------------------------------------- changing a kit
 
   var AUDIO = /\.(wav|wave|aif|aiff|aifc|mp3|flac|ogg|oga|opus|m4a|aac|caf)$/i;
   // a WAV the NT plays is copied as it is; the rest is converted
   async function convert(file) {
-    var o = { trim: $("optTrim").checked, mono: $("optMono").checked, normalise: $("optNorm").checked, rate: $("optRate").checked ? 48000 : 0 };
+    var o = { mono: $("optMono").checked, rate: $("optRate").checked ? 48000 : 0 };
     var x = await Card.wavInfo(file);
-    if (!x.error && !(x.bits === 32 && !x.float) && !o.trim && !o.mono && !o.normalise && !o.rate) return { blob: file, notes: [] };
+    if (!x.error && !(x.bits === 32 && !x.float) && !o.mono && !o.rate) return { blob: file, notes: [] };
     var snd = await PDAudio.decode(await file.arrayBuffer());
     if (!snd.channels.length || !snd.channels[0].length) throw new Error("There's no sound in it.");
     if (snd.channels.length > 2) snd = { rate: snd.rate, sourceBits: snd.sourceBits, channels: snd.channels.slice(0, 2) };
@@ -1884,6 +1967,11 @@ var App = (function () {
     return { blob: new Blob([PDAudio.encodeWav(p.sound, p.bits, 1)], { type: "audio/wav" }), notes: p.notes };
   }
   function entry(name, blob) { return { name: name, orig: null, blob: function () { return Promise.resolve(blob); } }; }
+  // Trim silence and Normalise when adding are the same as the buttons, so they can be switched off again
+  async function added(f) {
+    if ($("optTrim").checked || $("optNorm").checked) return editSound(f, { trim: $("optTrim").checked, normalise: $("optNorm").checked });
+    return [];
+  }
   function names(k) { return k.files.map(function (f) { return f.name; }); }
 
   // the sounds that only have a drum because it was free get its name, so they stay on it
@@ -1909,7 +1997,9 @@ var App = (function () {
       if (old) clearVoice(k, v, old); else pin(k, null);
       var n = Kit.fileNameFor(v, file.name, names(k));
       if (!n) throw new Error("another file in the kit has that drum");
-      k.files.push(entry(n, c.blob));
+      var f = entry(n, c.blob);
+      c.notes = c.notes.concat(await added(f));
+      k.files.push(f);
       Card.sortFiles(k);
       say("kitNote", v + " is now " + n + (c.notes.length ? " (" + c.notes.join(", ") + ")" : "") + ".", "ok");
     } catch (e) { say("kitNote", "Couldn't use " + file.name + ": " + e.message, "err"); }
@@ -1931,7 +2021,9 @@ var App = (function () {
       try {
         var c = await convert(f), base = Kit.cleanName(f.name.replace(/\.[^.]*$/, "")).slice(0, 60) || "Sound", n = base, i = 2;
         while (names(k).some(function (x) { return Card.same(x, n + ".wav"); })) n = base + " " + i++;
-        k.files.push(entry(n + ".wav", c.blob)); used++;
+        var e2 = entry(n + ".wav", c.blob);
+        await added(e2);
+        k.files.push(e2); used++;
       } catch (e) { failed.push(f.name); }
     }
     Card.sortFiles(k);
@@ -2058,6 +2150,8 @@ var App = (function () {
     $("kitFolder").addEventListener("change", function () { addFolders(pathsOf(this)); this.value = ""; });
     $("kitName").addEventListener("change", function () { rename(this.value); this.value = kit() ? kit().name : ""; });
     $("kitName").addEventListener("keydown", function (e) { if (e.key === "Enter") this.blur(); });
+    $("allTrim").addEventListener("click", function () { editKit("trim"); });
+    $("allNorm").addEventListener("click", function () { editKit("normalise"); });
     $("pickMany").addEventListener("change", function () { addMany(kit(), Array.prototype.slice.call(this.files)); this.value = ""; });
     $("kitCopy").addEventListener("click", function () {
       addKit(kit().name + " copy", kit().files.map(function (f) { return { name: f.name, orig: null, blob: f.blob }; }));
