@@ -91,7 +91,8 @@ start with: 606, 707, DMX, Linn, Naive and Synth. They're free to use in your mu
 **Make your own in the [D-9000 Manager](https://radio32.github.io/Performer-Drums-NT/).** It opens
 your SD card in the browser (choose the SD card itself, not a folder on it) and shows the kits as the
 module will see them. Drop sounds on the eight
-drums, press Save, and it tells you if a file won't play or a kit is too big. Saving straight to the
+drums, trim silence or normalise them if they need it, and press Save. It also tells you if a file won't
+play or a kit is too big. Saving straight to the
 SD card needs Chrome or Edge on a computer; other browsers give you a zip. Your files never leave your
 computer.
 
