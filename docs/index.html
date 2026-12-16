@@ -1,0 +1,2403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>D-9000 Manager</title>
+<meta name="description" content="Kits and patterns for D-9000 on the Expert Sleepers disting NT: open the SD card, change them, save.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* D-9000 Manager. Colours and type shared with the Performer Library Manager. */
+:root {
+  --bg: #e3ebe2;              /* light: pale sage paper */
+  --surface: #f0f5ee;
+  --surface-2: #d9e3d7;
+  --fg: #142420;
+  --muted: #4c6058;
+  --line: #b6c8b5;
+  --accent: #0e6b60;          /* verdigris, deepened for light backgrounds */
+  --accent-soft: #cfe3d8;
+  --wave: #1c3436;
+  --wave-dim: #a9bdaa;
+  --danger: #a3441f;
+  --ok: #3d6a2a;
+  --aurora-1: rgba(14, 107, 96, .10);
+  --aurora-2: rgba(30, 70, 140, .08);
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1013; --surface: #111a1e; --surface-2: #192529; --fg: #e2ece8; --muted: #8ea29f; --line: #24363a;
+    --accent: #4fd6c3; --accent-soft: #123b39; --wave: #d6eae4; --wave-dim: #2b4447; --danger: #e8936a; --ok: #a3d17f;
+    --aurora-1: rgba(22, 150, 120, .16); --aurora-2: rgba(40, 90, 200, .14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1013; --surface: #111a1e; --surface-2: #192529; --fg: #e2ece8; --muted: #8ea29f; --line: #24363a;
+  --accent: #4fd6c3; --accent-soft: #123b39; --wave: #d6eae4; --wave-dim: #2b4447; --danger: #e8936a; --ok: #a3d17f;
+  --aurora-1: rgba(22, 150, 120, .16); --aurora-2: rgba(40, 90, 200, .14);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: radial-gradient(ellipse 70% 45% at 12% 0%, var(--aurora-1), transparent 70%),
+              radial-gradient(ellipse 60% 40% at 92% 4%, var(--aurora-2), transparent 70%), var(--bg);
+  color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 22px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 { font-size: 36px; line-height: 1.05; }
+h2 { font-size: 19px; text-transform: uppercase; letter-spacing: .07em; }
+h3 { font-size: 16px; text-transform: uppercase; letter-spacing: .06em; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: .9em; }
+a { color: var(--accent); }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+.top { display: grid; gap: 6px; }
+.lede { color: var(--muted); max-width: 70ch; }
+.help { font-size: 12.5px; color: var(--muted); }
+
+/* --- fields and buttons ----------------------------------------------- */
+.field { display: grid; gap: 5px; min-width: 0; }
+label { font-size: 13px; }
+.field > label { font-weight: 500; }
+input[type="number"], input[type="text"], select {
+  font: inherit; font-size: 15px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; width: 100%; min-width: 0;
+}
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="file"]:focus-visible + .btn { outline: 2px solid var(--accent); }
+input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+.btn {
+  appearance: none; font: inherit; font-size: 13px; font-weight: 500; border-radius: 4px; padding: 6px 11px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.btn.small { padding: 3px 9px; font-size: 12.5px; }
+.btn.danger { color: var(--danger); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.btn.big { font-size: 16px; padding: 10px 18px; }
+
+/* --- slots --- */
+.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+@media (max-width: 1000px) { .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .slots { grid-template-columns: minmax(0, 1fr); } }
+
+.slot {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px;
+  display: grid; grid-template-rows: auto 1fr auto; gap: 10px; min-width: 0; min-height: 200px;
+  transition: border-color .12s, box-shadow .12s;
+}
+.slot.over { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.slot-head { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.voice { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1; letter-spacing: .02em; }
+.voice-title { color: var(--muted); font-size: 13px; flex: 1; min-width: 0; }
+.target { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.slot.filled .target { color: var(--fg); }
+
+.drop {
+  border: 1.5px dashed var(--line); border-radius: 4px; display: grid; place-items: center; text-align: center;
+  padding: 14px; color: var(--muted); font-size: 13px; min-height: 92px; cursor: pointer;
+}
+.drop:hover { border-color: var(--muted); }
+.wave { width: 100%; height: 72px; display: block; border-radius: 3px; background: var(--surface-2); }
+.meta { font-size: 12.5px; color: var(--muted); display: grid; gap: 2px; min-width: 0; }
+.meta .src { color: var(--fg); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta .error { color: var(--danger); }
+.slot-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.slot-actions .btn { padding: 3px 7px; }
+.slot .meta { align-content: start; }
+
+/* --- lists --- */
+.plist { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
+.plist-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.plist-items { list-style: none; margin: 0; padding: 0; max-height: 640px; overflow-y: auto; }
+@media (max-width: 860px) { .plist-items { max-height: 320px; } }
+.pstyle { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); padding: 12px 8px 4px; text-transform: uppercase; letter-spacing: .04em; }
+.pitem button {
+  appearance: none; font: inherit; font-size: 15px; width: 100%; text-align: left; display: flex; gap: 10px; align-items: baseline;
+  background: none; border: 0; border-radius: 4px; padding: 8px 10px; color: var(--fg); cursor: pointer; min-width: 0;
+}
+.pitem button:hover { background: var(--surface-2); }
+.pitem.on button { background: var(--fg); color: var(--bg); }
+.pno { font-family: var(--font-mono); font-size: 13px; opacity: .75; }
+.pname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.editor { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 14px; min-width: 0; }
+.grid { display: grid; gap: 3px; overflow-x: auto; padding-bottom: 4px; user-select: none; touch-action: none; }
+.grow { display: grid; grid-template-columns: 44px repeat(var(--steps, 16), minmax(11px, 1fr)); gap: 2px; align-items: stretch; min-width: calc(44px + var(--steps, 16) * 13px); }
+.gvoice {
+  appearance: none; font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: .02em; text-align: left;
+  background: none; border: 0; color: var(--fg); padding: 0 4px; cursor: pointer; border-radius: 3px;
+}
+.gvoice:hover { background: var(--surface-2); }
+.gcell { appearance: none; height: 24px; border: 0; border-radius: 2px; padding: 0; cursor: pointer; background: var(--surface-2); }
+.gcell.beat { box-shadow: inset 2px 0 0 var(--line); }
+.gcell.bar { margin-left: 4px; }
+.gcell.on { background: var(--wave); }
+.gcell.accent { background: var(--accent); }
+.gcell.mark { box-shadow: inset 0 0 0 2px var(--accent); filter: brightness(1.08); }
+.gcell.mark.off { background: var(--accent-soft); }
+.markbar { margin-bottom: 8px; align-items: center; }
+.markbar .btn.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.gcell.now { outline: 2px solid var(--accent); outline-offset: -2px; }
+.gcell.now.accent { outline-color: var(--fg); }
+.gcell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pfields { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 72px 84px 84px; gap: 10px 14px; align-items: end; }
+@media (max-width: 760px) { .pfields { grid-template-columns: 1fr 1fr 1fr; } }
+.transport { display: flex; gap: 10px 14px; align-items: end; flex-wrap: wrap; }
+.kitsrc { min-width: 190px; }
+#play { min-width: 88px; justify-content: center; }
+#patBody, #kitBody { display: grid; gap: 14px; min-width: 0; }
+#patBody[hidden], #kitBody[hidden], main[hidden] { display: none; }
+
+/* --- the page ---------------------------------------------------------- */
+main { display: grid; gap: 18px; min-width: 0; }
+.start { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 26px; display: grid; gap: 14px; }
+.start[hidden] { display: none; }
+.start p { max-width: 70ch; }
+.start p:empty { display: none; }
+html { background: var(--bg); min-height: 100%; }
+body { background-repeat: no-repeat; min-height: 100vh; }
+.cardbar { position: sticky; top: 0; z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; align-items: center; }
+.cardbar .status { grid-column: 1 / -1; min-height: 0; }
+.cardbar .status:empty { display: none; }
+.cardinfo { display: grid; min-width: 0; }
+@media (max-width: 760px) { .cardbar { grid-template-columns: minmax(0, 1fr); } }
+button.tab { appearance: none; background: none; cursor: pointer; }
+.tabs { display: flex; gap: 4px; margin-top: 10px; border-bottom: 1px solid var(--line); }
+.tab {
+  font-family: var(--font-display); font-weight: 600; font-size: 17px; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--muted); text-decoration: none; padding: 6px 14px 7px; border: 1px solid transparent; border-bottom: 0;
+  border-radius: 6px 6px 0 0; margin-bottom: -1px;
+}
+.tab:hover { color: var(--fg); }
+.tab.on { color: var(--fg); background: var(--surface); border-color: var(--line); }
+button.tab.on { background: var(--surface); }
+.badge { font: 500 12px var(--font-mono); background: var(--danger); color: var(--bg); border-radius: 99px; padding: 1px 7px; letter-spacing: 0; }
+.split { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 16px; align-items: start; }
+.split[hidden] { display: none; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.pitem .mark-new { margin-left: auto; font: 12px var(--font-mono); opacity: .75; white-space: nowrap; }
+.pitem .warn { color: var(--danger); }
+.pitem.on .warn { color: inherit; }
+.kithead { display: grid; grid-template-columns: minmax(0, 320px) auto; justify-content: space-between; gap: 12px; align-items: end; }
+@media (max-width: 760px) { .kithead { grid-template-columns: minmax(0, 1fr); } }
+#kitNote:empty, #patStatus:empty, #unused:empty { display: none; }
+.meter { display: grid; gap: 4px; }
+.bar { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--accent); width: 0; }
+.bar span.over { background: var(--danger); }
+#kitBody .slots { margin-top: 0; }
+#kitBody .slot { background: var(--bg); min-height: 190px; }
+.editor.over { box-shadow: 0 0 0 2px var(--accent); }
+button.wave { border: 0; padding: 0; cursor: pointer; height: 64px; background: none; }
+.wave canvas { width: 100%; height: 64px; display: block; border-radius: 3px; background: var(--surface-2); }
+.opts summary { cursor: pointer; font-size: 13px; font-weight: 500; }
+.optrow { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 10px 0 8px; }
+.optrow label { display: flex; gap: 8px; align-items: center; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; }
+.checks li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 2px 14px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.checks .kind { font: 500 12.5px/1.7 var(--font-mono); color: var(--muted); }
+.checks .bad .kind { color: var(--danger); }
+.checks .good .kind { color: var(--ok); }
+dialog { background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 20px; width: min(560px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
+#dialogBody { display: grid; gap: 10px; margin-bottom: 16px; }
+#dialogBody ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.picklist { max-height: 340px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; display: grid; gap: 4px; }
+.picklist label { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">D-9000 BETA · disting NT</div>
+    <h1>D-9000 Manager</h1>
+    <p class="lede">Kits and patterns for D-9000, as your module will see them. Everything happens in your browser: no file is uploaded anywhere.</p>
+  </header>
+
+  <section class="start" id="start" aria-label="Open">
+    <h2>Open your SD card</h2>
+    <p id="startHow">Put the NT's SD card in your computer and choose it. Nothing on it changes until you press Save.</p>
+    <div class="btnrow">
+      <button class="btn primary big" id="open" type="button">Open SD card…</button>
+      <button class="btn" id="fresh" type="button">Start without one</button>
+      <input id="openFolder" type="file" webkitdirectory multiple hidden>
+    </div>
+    <p class="help" id="startHelp"></p>
+    <p class="status" id="startStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <main id="work" hidden>
+    <section class="cardbar" aria-label="SD card">
+      <div class="cardinfo"><b id="cardName"></b><span class="help" id="cardMeta"></span></div>
+      <div class="btnrow">
+        <button class="btn" id="reopen" type="button">Open another…</button>
+        <button class="btn" id="undoAll" type="button">Undo all changes</button>
+        <button class="btn primary" id="save" type="button">Save to SD card</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Pages">
+      <button class="tab on" role="tab" id="tabKits" aria-controls="pageKits" aria-selected="true" type="button">Kits</button>
+      <button class="tab" role="tab" id="tabPatterns" aria-controls="pagePatterns" aria-selected="false" type="button">Patterns</button>
+      <button class="tab" role="tab" id="tabCheck" aria-controls="pageCheck" aria-selected="false" type="button">Check <span class="badge" id="checkCount" hidden></span></button>
+    </nav>
+
+    <div id="pageKits" class="split" role="tabpanel" aria-labelledby="tabKits">
+      <section class="plist" aria-label="Kits">
+        <div class="plist-head">
+          <h2>Kits</h2>
+          <div class="btnrow">
+            <button class="btn small" id="kitNew" type="button">New</button>
+            <label class="btn small" for="kitFolder">Add folder…</label>
+            <input id="kitFolder" type="file" webkitdirectory multiple hidden>
+          </div>
+        </div>
+        <ol class="plist-items" id="kitList"></ol>
+        <p class="help">In the order the module shows them. The number is the MIDI program that picks the kit (if your gear counts from 0, one less).</p>
+      </section>
+      <section class="editor" aria-label="Kit" id="kitEditor">
+        <p class="help" id="kitNone">No kits yet. Press New, or drop a folder of WAV files here.</p>
+        <div id="kitBody" hidden>
+          <div class="kithead">
+            <div class="field"><label for="kitName">Name</label><input id="kitName" type="text" maxlength="40" autocomplete="off" spellcheck="false"></div>
+            <div class="btnrow">
+              <label class="btn" for="pickMany">Add sounds…</label>
+              <input id="pickMany" type="file" accept="audio/*,.wav,.aif,.aiff,.aifc" multiple hidden>
+              <button class="btn" id="kitCopy" type="button">Duplicate</button>
+              <button class="btn danger" id="kitDelete" type="button">Delete kit</button>
+            </div>
+          </div>
+          <p class="status" id="kitNote" role="status" aria-live="polite"></p>
+          <div class="meter"><div class="bar"><span id="memBar"></span></div><span class="help" id="memText"></span></div>
+          <div class="slots" id="slots"></div>
+          <p class="help" id="unused"></p>
+          <details class="opts"><summary>When adding sounds</summary>
+            <div class="optrow">
+              <label><input type="checkbox" id="optTrim" autocomplete="off"> Trim silence</label>
+              <label><input type="checkbox" id="optMono" autocomplete="off"> Make mono if both sides are the same</label>
+              <label><input type="checkbox" id="optNorm" autocomplete="off"> Normalise to −0.3 dB</label>
+              <label><input type="checkbox" id="optRate" autocomplete="off"> Convert to 48 kHz</label>
+            </div>
+            <p class="help">WAV files the NT can play are copied as they are unless you tick something. AIFF, MP3, FLAC and others are converted to WAV.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <div id="pagePatterns" class="split" role="tabpanel" aria-labelledby="tabPatterns" hidden>
+      <section class="plist" aria-label="Patterns">
+        <div class="plist-head">
+          <h2>Patterns</h2>
+          <div class="btnrow">
+            <button class="btn small" id="patNew" type="button">New</button>
+            <label class="btn small" for="patImport">Import…</label>
+            <input id="patImport" type="file" accept=".mid,.midi,.lib,.LIB,audio/midi" multiple hidden>
+          </div>
+        </div>
+        <ol class="plist-items" id="patList"></ol>
+        <p class="help">A new D-9000 gets the first 16 in its slots P1 to P16. The others are there to pick from on the module.</p>
+      </section>
+      <section class="editor" aria-label="Pattern">
+        <p class="help" id="patNone">No patterns yet. Press New, or import a MIDI file or another DRUMS.LIB.</p>
+        <div id="patBody" hidden>
+          <div class="pfields">
+            <div class="field"><label for="patName">Name</label><input id="patName" type="text" maxlength="31" spellcheck="false" autocomplete="off"></div>
+            <div class="field"><label for="patStyle">Style</label><input id="patStyle" type="text" maxlength="31" spellcheck="false" autocomplete="off"></div>
+            <div class="field"><label for="patBars">Bars</label><select id="patBars"><option value="16">1</option><option value="32">2</option><option value="48">3</option><option value="64">4</option></select></div>
+            <div class="field"><label for="patBpm">Tempo</label><input id="patBpm" type="number" min="40" max="255"></div>
+            <div class="field"><label for="patSwing">Swing %</label><input id="patSwing" type="number" min="50" max="75"></div>
+          </div>
+          <div class="transport">
+            <button class="btn primary" id="play" type="button" aria-pressed="false">▶ Play</button>
+            <div class="field kitsrc"><label for="kitSource">Plays with</label><select id="kitSource"></select></div>
+            <div class="btnrow">
+              <button class="btn" id="patUp" type="button" title="Earlier in the list">↑</button>
+              <button class="btn" id="patDown" type="button" title="Later in the list">↓</button>
+              <button class="btn" id="patDup" type="button">Duplicate</button>
+              <button class="btn" id="patMidi" type="button">Export MIDI</button>
+              <button class="btn danger" id="patDel" type="button">Delete</button>
+            </div>
+          </div>
+          <div class="grid" id="grid" role="grid" aria-label="Steps"></div>
+          <div class="btnrow markbar">
+            <button class="btn small" id="markMode" type="button" aria-pressed="false">Mark</button>
+            <button class="btn small" id="markCopy" type="button">Copy</button>
+            <button class="btn small" id="markCut" type="button">Cut</button>
+            <button class="btn small" id="markPaste" type="button">Paste</button>
+            <button class="btn small" id="markDel" type="button">Clear</button>
+            <button class="btn small" id="markUndo" type="button">Undo</button>
+            <span class="help" id="markInfo"></span>
+          </div>
+          <p class="help">Click a step to set it, Shift + click for an accent, drag to paint. Click a drum's name to hear it. To copy steps, turn Mark on (or hold Alt) and drag over them; Paste puts them at the top left of the next mark. Space plays and stops.</p>
+        </div>
+        <p class="status" id="patStatus" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div id="pageCheck" role="tabpanel" aria-labelledby="tabCheck" hidden>
+      <section class="editor" aria-label="Check"><h2 id="checkHead"></h2><ul class="checks" id="checks"></ul></section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <a href="https://github.com/Radio32/Performer-Drums-NT">D-9000: download and instructions</a> ·
+    <a href="https://github.com/Radio32/Performer-Drums-NT/blob/main/QUICK-REFERENCE.md">Quick reference</a>
+  </footer>
+</div>
+<dialog id="dialog"><form method="dialog"><div id="dialogBody"></div><div class="btnrow"><button class="btn primary" id="dialogYes" value="yes"></button><button class="btn" value="no">Cancel</button></div></form></dialog>
+
+<script>
+/*
+ * Which sound goes to which drum: src/kit.h in JavaScript, kept in step with it
+ * (manager/test/run.sh compares the two). Also names for new files and kits.
+ */
+"use strict";
+
+var Kit = (function () {
+  var VOICES = ["BD", "SNR", "CHH", "OHH", "CLP", "P1", "P2", "CYM"];      // the machine's order
+  var TITLES = {
+    BD: "Bass drum", SNR: "Snare", CHH: "Closed hi-hat", OHH: "Open hi-hat",
+    CLP: "Clap", P1: "Percussion 1", P2: "Percussion 2", CYM: "Cymbal",
+  };
+  // longest first, so CHH wins over CH and PERC1 over P1
+  var ALIASES = [
+    ["SHAKER", "P2"],
+    ["PERC1", "P1"], ["PERC2", "P2"], ["SNARE", "SNR"], ["CRASH", "CYM"],
+    ["KICK", "BD"], ["CLAP", "CLP"], ["PRC1", "P1"], ["PRC2", "P2"], ["RIDE", "CYM"],
+    ["KIK", "BD"], ["SNR", "SNR"], ["CLP", "CLP"], ["CHH", "CHH"], ["OHH", "OHH"],
+    ["TOM", "P1"], ["RIM", "P1"], ["COW", "P2"], ["CYM", "CYM"],
+    ["BD", "BD"], ["SD", "SNR"], ["CP", "CLP"], ["HH", "CHH"], ["CH", "CHH"],
+    ["OH", "OHH"], ["P1", "P1"], ["P2", "P2"],
+  ];
+  var INSIDE = [
+    ["KICK", "BD"], ["BASSDRUM", "BD"], ["SNARE", "SNR"], ["CLAP", "CLP"], ["HIHAT", "CHH"],
+    ["OPENH", "OHH"], ["CLOSEDH", "CHH"], ["CRASH", "CYM"], ["CYMBAL", "CYM"],
+    ["SHAKER", "P2"], ["COWBELL", "P2"],
+  ];
+
+  // only a–z, as in the plug-in
+  function upper(s) { return s.replace(/[a-z]/g, function (c) { return c.toUpperCase(); }); }
+  function isLetter(c) { return !!c && /[A-Za-z]/.test(c); }
+  function isLower(c) { return !!c && c >= "a" && c <= "z"; }
+
+  function wordStartsAt(s, i) {
+    if (!isLetter(s[i])) return false;
+    if (i === 0 || !isLetter(s[i - 1])) return true;
+    return !isLower(s[i]) && (isLower(s[i - 1]) || isLower(s[i + 1]));
+  }
+  function voiceWordAt(s, up, i) {
+    function at(w, k) { return up.substr(k === undefined ? i : k, w.length) === w; }
+    if (at("OHAT")) return "OHH";
+    if (at("HAT") || at("HIHAT")) return "CHH";
+    if (at("CHINA")) return "CYM";
+    if (at("BASS")) {
+      var q = i + 4;
+      while (s[q] === " " || s[q] === "_" || s[q] === "-") q++;
+      return at("DRUM", q) ? "BD" : null;
+    }
+    for (var k = 0; k < ALIASES.length; k++) {
+      var a = ALIASES[k][0], e = i + a.length;
+      // two-letter names (BD, CH) must be the whole word
+      if (at(a) && (a.length > 2 || !isLetter(s[e]) || wordStartsAt(s.slice(i), a.length))) return ALIASES[k][1];
+    }
+    return null;
+  }
+  function aliasAt(up, i) {
+    for (var k = 0; k < ALIASES.length; k++) if (up.substr(i, ALIASES[k][0].length) === ALIASES[k][0]) return ALIASES[k][1];
+    return null;
+  }
+
+  function voiceForFileName(name) {
+    if (!name) return null;
+    var up = upper(name), v = null, i;
+    for (i = 0; i < name.length && !v; i++) if (wordStartsAt(name, i)) v = voiceWordAt(name, up, i);
+    if (!v) {
+      i = 0;
+      while (name[i] >= "0" && name[i] <= "9") i++;
+      v = aliasAt(up, i);
+      for (i = 0; i < name.length && !v; i++) if (name[i] === "_" || name[i] === "-") v = aliasAt(up, i + 1);
+    }
+    for (i = 0; i < INSIDE.length && !v; i++) if (up.indexOf(INSIDE[i][0]) >= 0) v = INSIDE[i][1];
+    return v === "CHH" && up.indexOf("OPEN") >= 0 ? "OHH" : v;
+  }
+
+  function isHidden(name) { return !name || name[0] === "_" || name[0] === "."; }
+  function isWav(name) { return /\.wav$/i.test(name) && name[0] !== "."; }
+  function compareNoCase(a, b) { a = upper(a); b = upper(b); return a < b ? -1 : a > b ? 1 : 0; }
+
+  // file names -> { BD: index or -1, ... }, as the plug-in's assignVoices
+  function assign(names) {
+    var out = {};
+    VOICES.forEach(function (v) { out[v] = -1; });
+    var unnamed = [];
+    names.forEach(function (n, i) {
+      if (isHidden(n)) return;
+      var v = voiceForFileName(n);
+      if (!v) unnamed.push(i);
+      else if (out[v] < 0 || compareNoCase(n, names[out[v]]) < 0) out[v] = i;
+    });
+    unnamed.sort(function (a, b) { return compareNoCase(names[a], names[b]) || a - b; });
+    VOICES.forEach(function (v) { if (out[v] < 0 && unnamed.length) out[v] = unnamed.shift(); });
+    return out;
+  }
+
+  // what an SD card (FAT) can't have in a name
+  function cleanName(s) { return (s || "").replace(/[\u0000-\u001f\\\/:*?"<>|]/g, "").replace(/^[\s._]+/, "").replace(/[\s.]+$/, ""); }
+
+  /*
+   * A file name that puts a sound on a voice, given the other files in the kit. It keeps the sound's
+   * own name when that works, else puts the drum's name first.
+   */
+  function fileNameFor(voice, original, others) {
+    var base = cleanName((original || "").replace(/\.[^.]*$/, "")).slice(0, 60) || voice;
+    var tries = [base, voice + " " + base, "0 " + voice + " " + base, voice, "0 " + voice, "00 " + voice, "000 " + voice];
+    for (var i = 0; i < tries.length; i++) {
+      var name = tries[i] + ".wav", clash = others.some(function (o) { return compareNoCase(o, name) === 0; });
+      if (!clash && voiceForFileName(name) === voice && assign(others.concat([name]))[voice] === others.length) return name;
+    }
+    return null;
+  }
+
+  return {
+    VOICES: VOICES, TITLES: TITLES, voiceForFileName: voiceForFileName, isHidden: isHidden, isWav: isWav,
+    compareNoCase: compareNoCase, assign: assign, cleanName: cleanName, fileNameFor: fileNameFor,
+  };
+})();
+
+if (typeof module !== "undefined") module.exports = Kit;
+</script>
+<script>
+/*
+ * Audio for the library manager: reading WAV and AIFF, preparing a sample
+ * for the disting NT, and writing it as a 16- or 24-bit WAV.
+ *
+ * Plain JavaScript with no browser APIs (except the optional decodeAudioData
+ * fallback in decode()), so the same code runs in the page and in the tests.
+ *
+ * A decoded sound is { rate, channels: [Float32Array, ...] } in -1..1.
+ */
+"use strict";
+
+var PDAudio = (function () {
+
+  // ---------------------------------------------------------------- reading
+
+  function str4(b, o) { return String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]); }
+
+  function readWav(bytes) {
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    if (str4(bytes, 0) !== "RIFF" || str4(bytes, 8) !== "WAVE") return null;
+    var fmt = null, dataPos = -1, dataLen = 0, pos = 12;
+    while (pos + 8 <= bytes.length) {
+      var id = str4(bytes, pos), len = dv.getUint32(pos + 4, true);
+      if (id === "fmt " && len >= 16) {
+        fmt = { format: dv.getUint16(pos + 8, true), channels: dv.getUint16(pos + 10, true),
+                rate: dv.getUint32(pos + 12, true), bits: dv.getUint16(pos + 22, true) };
+        if (fmt.format === 0xfffe && len >= 26) fmt.format = dv.getUint16(pos + 32, true);
+      } else if (id === "data") {
+        dataPos = pos + 8;
+        dataLen = Math.min(len, bytes.length - dataPos);
+      }
+      pos += 8 + len + (len & 1);
+    }
+    if (!fmt || dataPos < 0 || !fmt.channels) throw new Error("This WAV file has no audio data.");
+    var isFloat = fmt.format === 3, isPcm = fmt.format === 1;
+    if (!isFloat && !isPcm) throw new Error("This WAV file is compressed (format " + fmt.format + "); only plain PCM or float WAV can be read.");
+    var bps = fmt.bits / 8, frames = Math.floor(dataLen / (bps * fmt.channels));
+    var out = [];
+    for (var c = 0; c < fmt.channels; c++) out.push(new Float32Array(frames));
+    var p = dataPos;
+    for (var i = 0; i < frames; i++) {
+      for (c = 0; c < fmt.channels; c++, p += bps) {
+        var s;
+        if (isFloat) s = bps === 8 ? dv.getFloat64(p, true) : dv.getFloat32(p, true);
+        else if (bps === 1) s = (bytes[p] - 128) / 128;
+        else if (bps === 2) s = dv.getInt16(p, true) / 32768;
+        else if (bps === 3) s = ((bytes[p] | (bytes[p + 1] << 8) | (bytes[p + 2] << 16)) << 8 >> 8) / 8388608;
+        else s = dv.getInt32(p, true) / 2147483648;
+        out[c][i] = s;
+      }
+    }
+    return { rate: fmt.rate, channels: out, sourceBits: isFloat ? "float" : fmt.bits };
+  }
+
+  // IEEE 754 80-bit extended (AIFF sample rate)
+  function readExtended(dv, o) {
+    var exp = dv.getUint16(o) & 0x7fff, hi = dv.getUint32(o + 2), lo = dv.getUint32(o + 6);
+    if (!exp && !hi && !lo) return 0;
+    return (hi * 4294967296 + lo) * Math.pow(2, exp - 16383 - 63);
+  }
+
+  function readAiff(bytes) {
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var form = str4(bytes, 8);
+    if (str4(bytes, 0) !== "FORM" || (form !== "AIFF" && form !== "AIFC")) return null;
+    var comm = null, ssnd = -1, pos = 12;
+    while (pos + 8 <= bytes.length) {
+      var id = str4(bytes, pos), len = dv.getUint32(pos + 4);
+      if (id === "COMM") {
+        comm = { channels: dv.getUint16(pos + 8), frames: dv.getUint32(pos + 10), bits: dv.getUint16(pos + 14),
+                 rate: readExtended(dv, pos + 16), compression: form === "AIFC" && len >= 22 ? str4(bytes, pos + 26) : "NONE" };
+      } else if (id === "SSND") {
+        ssnd = pos + 16 + dv.getUint32(pos + 8);
+      }
+      pos += 8 + len + (len & 1);
+    }
+    if (!comm || ssnd < 0) throw new Error("This AIFF file has no audio data.");
+    var comp = comm.compression.toLowerCase();
+    var little = comp === "sowt", isFloat = comp === "fl32" || comp === "fl64";
+    if (!(comp === "none" || little || isFloat)) throw new Error("This AIFF file is compressed (" + comm.compression + "); only uncompressed AIFF can be read.");
+    var bps = isFloat ? (comp === "fl64" ? 8 : 4) : Math.ceil(comm.bits / 8);
+    var frames = Math.min(comm.frames, Math.floor((bytes.length - ssnd) / (bps * comm.channels)));
+    var out = [];
+    for (var c = 0; c < comm.channels; c++) out.push(new Float32Array(frames));
+    var p = ssnd;
+    for (var i = 0; i < frames; i++) {
+      for (c = 0; c < comm.channels; c++, p += bps) {
+        var s;
+        if (isFloat) s = bps === 8 ? dv.getFloat64(p, little) : dv.getFloat32(p, little);
+        else if (bps === 1) s = dv.getInt8(p) / 128;
+        else if (bps === 2) s = dv.getInt16(p, little) / 32768;
+        else if (bps === 3) s = (little ? (bytes[p] | (bytes[p + 1] << 8) | (bytes[p + 2] << 16)) : ((bytes[p] << 16) | (bytes[p + 1] << 8) | bytes[p + 2])) << 8 >> 8;
+        else s = dv.getInt32(p, little) / 2147483648;
+        out[c][i] = bps === 3 && !isFloat ? s / 8388608 : s;
+      }
+    }
+    return { rate: Math.round(comm.rate), channels: out, sourceBits: isFloat ? "float" : comm.bits };
+  }
+
+  // Reads WAV or AIFF; returns null for anything else.
+  function read(bytes) { return readWav(bytes) || readAiff(bytes); }
+
+  // In the page: WAV/AIFF ourselves, everything else (MP3, FLAC, OGG...) by the browser.
+  function decode(arrayBuffer) {
+    var bytes = new Uint8Array(arrayBuffer);
+    var mine = read(bytes);
+    if (mine) return Promise.resolve(mine);
+    var Ctx = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext);
+    if (!Ctx) return Promise.reject(new Error("This file type can't be read here."));
+    var ctx = new Ctx();
+    return ctx.decodeAudioData(arrayBuffer.slice(0)).then(function (buf) {
+      var ch = [];
+      for (var c = 0; c < buf.numberOfChannels; c++) ch.push(new Float32Array(buf.getChannelData(c)));
+      ctx.close && ctx.close();
+      return { rate: buf.sampleRate, channels: ch, sourceBits: "compressed" };
+    }, function () {
+      ctx.close && ctx.close();
+      throw new Error("This browser can't read this file type. WAV and AIFF always work.");
+    });
+  }
+
+  // ---------------------------------------------------------------- preparing
+
+  // Windowed-sinc resampler: 64 taps, Blackman-Harris window, 512 phases with
+  // linear interpolation between them.
+  var TAPS = 64, PHASES = 512, tables = {};
+  function sincTable(cutoff) {
+    var key = cutoff.toFixed(6);
+    if (tables[key]) return tables[key];
+    var t = new Float32Array((PHASES + 1) * TAPS);
+    for (var ph = 0; ph <= PHASES; ph++) {
+      var frac = ph / PHASES, sum = 0;
+      for (var k = 0; k < TAPS; k++) {
+        var x = k - (TAPS / 2 - 1) - frac;           // distance from the output point
+        var arg = Math.PI * cutoff * x;
+        var sinc = x === 0 ? 1 : Math.sin(arg) / arg;
+        var n = (x + TAPS / 2) / TAPS;               // 0..1 across the window
+        var w = n <= 0 || n >= 1 ? 0 : 0.35875 - 0.48829 * Math.cos(2 * Math.PI * n) + 0.14128 * Math.cos(4 * Math.PI * n) - 0.01168 * Math.cos(6 * Math.PI * n);
+        t[ph * TAPS + k] = sinc * w;
+        sum += sinc * w;
+      }
+      for (k = 0; k < TAPS; k++) t[ph * TAPS + k] /= sum;   // unity gain at DC
+    }
+    tables[key] = t;
+    return t;
+  }
+
+  function resampleChannel(x, ratio, table) {
+    var n = Math.floor(x.length * ratio), y = new Float32Array(n), step = 1 / ratio;
+    for (var i = 0; i < n; i++) {
+      var pos = i * step, base = Math.floor(pos), frac = pos - base;
+      var fp = frac * PHASES, ph = Math.floor(fp), w = fp - ph;
+      var o0 = ph * TAPS, o1 = o0 + TAPS, s0 = 0, s1 = 0;
+      var start = base - (TAPS / 2 - 1);
+      for (var k = 0; k < TAPS; k++) {
+        var j = start + k;
+        if (j >= 0 && j < x.length) { s0 += x[j] * table[o0 + k]; s1 += x[j] * table[o1 + k]; }
+      }
+      y[i] = s0 + w * (s1 - s0);
+    }
+    return y;
+  }
+
+  function resample(sound, rate) {
+    if (sound.rate === rate) return sound;
+    var ratio = rate / sound.rate;
+    var table = sincTable(Math.min(1, ratio) * 0.96);   // below both Nyquists
+    return { rate: rate, channels: sound.channels.map(function (c) { return resampleChannel(c, ratio, table); }), sourceBits: sound.sourceBits };
+  }
+
+  function peak(sound) {
+    var p = 0;
+    sound.channels.forEach(function (c) { for (var i = 0; i < c.length; i++) { var a = Math.abs(c[i]); if (a > p) p = a; } });
+    return p;
+  }
+
+  // Stereo whose two sides are the same is really mono.
+  function isDualMono(sound) {
+    if (sound.channels.length !== 2) return false;
+    var l = sound.channels[0], r = sound.channels[1];
+    for (var i = 0; i < l.length; i++) if (Math.abs(l[i] - r[i]) > 1e-4) return false;
+    return true;
+  }
+
+  // Trims silence before the first sound and after the last (with a short fade out).
+  var SILENCE = 0.0005;   // about -66 dBFS
+  function trim(sound) {
+    var len = sound.channels[0].length, first = len, last = -1;
+    sound.channels.forEach(function (c) {
+      for (var i = 0; i < len; i++) if (Math.abs(c[i]) > SILENCE) { if (i < first) first = i; break; }
+      for (i = len - 1; i >= 0; i--) if (Math.abs(c[i]) > SILENCE) { if (i > last) last = i; break; }
+    });
+    if (last < first) return sound;   // all silence: leave it
+    var pre = Math.min(first, Math.round(sound.rate * 0.0005));   // keep 0.5 ms before the hit
+    var start = first - pre, fade = Math.round(sound.rate * 0.005), end = Math.min(len, last + 1 + fade);
+    var chans = sound.channels.map(function (c) {
+      var y = c.slice(start, end);
+      for (var i = 0; i < Math.min(fade, y.length); i++) y[y.length - 1 - i] *= i / fade;
+      return y;
+    });
+    return { rate: sound.rate, channels: chans, sourceBits: sound.sourceBits };
+  }
+
+  function gain(sound, g) {
+    return { rate: sound.rate, sourceBits: sound.sourceBits, channels: sound.channels.map(function (c) {
+      var y = new Float32Array(c.length); for (var i = 0; i < c.length; i++) y[i] = c[i] * g; return y; }) };
+  }
+
+  /*
+   * Prepares a sound for the NT. opts: { rate (48000, or 0 to keep), trim, mono, normalise }.
+   * Returns the prepared sound and notes about what changed.
+   */
+  function prepare(sound, opts) {
+    var notes = [], s = sound;
+    if (opts.mono && isDualMono(s)) { s = { rate: s.rate, channels: [s.channels[0]], sourceBits: s.sourceBits }; notes.push("stereo with identical sides made mono"); }
+    if (s.channels.length > 2) { s = { rate: s.rate, channels: s.channels.slice(0, 2), sourceBits: s.sourceBits }; notes.push("kept the first two of " + sound.channels.length + " channels"); }
+    if (opts.trim) {
+      var before = s.channels[0].length; s = trim(s);
+      var cut = (before - s.channels[0].length) / s.rate;
+      if (cut > 0.001) notes.push("trimmed " + Math.round(cut * 1000) + " ms of silence");
+    }
+    if (opts.rate && s.rate !== opts.rate) { notes.push("resampled " + s.rate + " → " + opts.rate + " Hz"); s = resample(s, opts.rate); }
+    var p = peak(s);
+    if (opts.normalise && p > 0) {
+      var target = Math.pow(10, -0.3 / 20);
+      s = gain(s, target / p); notes.push("normalised to -0.3 dBFS (" + (20 * Math.log10(target / p) >= 0 ? "+" : "") + (20 * Math.log10(target / p)).toFixed(1) + " dB)");
+    } else if (p > 1) {
+      s = gain(s, 0.999 / p); notes.push("turned down " + (20 * Math.log10(p / 0.999)).toFixed(1) + " dB to avoid clipping");
+    }
+    return { sound: s, notes: notes, bits: outputBits(sound) };
+  }
+
+  // The NT reads 8, 16 and 24-bit and float WAV, so nothing is reduced below what it was:
+  // 8 and 16-bit sources are written as 16-bit, everything else (24, 32, float, MP3...) as 24-bit.
+  function outputBits(sound) { return sound.sourceBits === 8 || sound.sourceBits === 16 ? 16 : 24; }
+
+  // ---------------------------------------------------------------- writing
+
+  // PCM WAV, 16-bit (with TPDF dither; seed makes it repeatable) or 24-bit.
+  function encodeWav(sound, bits, seed) {
+    var ch = sound.channels.length, frames = sound.channels[0].length, bps = bits === 24 ? 3 : 2;
+    var dataLen = frames * ch * bps, buf = new ArrayBuffer(44 + dataLen + (dataLen & 1)), dv = new DataView(buf);
+    function s4(o, s) { for (var i = 0; i < 4; i++) dv.setUint8(o + i, s.charCodeAt(i)); }
+    s4(0, "RIFF"); dv.setUint32(4, 36 + dataLen, true); s4(8, "WAVE");
+    s4(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+    dv.setUint32(24, sound.rate, true); dv.setUint32(28, sound.rate * ch * bps, true);
+    dv.setUint16(32, ch * bps, true); dv.setUint16(34, bps * 8, true);
+    s4(36, "data"); dv.setUint32(40, dataLen, true);
+    var o = 44;
+    if (bps === 3) {
+      for (var i = 0; i < frames; i++) for (var c = 0; c < ch; c++, o += 3) {
+        var v = Math.round(sound.channels[c][i] * 8388607);
+        v = v > 8388607 ? 8388607 : v < -8388608 ? -8388608 : v;
+        dv.setUint8(o, v & 255); dv.setUint8(o + 1, (v >> 8) & 255); dv.setUint8(o + 2, (v >> 16) & 255);
+      }
+      return new Uint8Array(buf);
+    }
+    var r = (seed || 1) >>> 0;
+    function rnd() { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; }
+    for (i = 0; i < frames; i++) for (c = 0; c < ch; c++, o += 2) {
+      v = sound.channels[c][i] * 32767 + (rnd() - rnd());
+      v = Math.round(v);
+      dv.setInt16(o, v > 32767 ? 32767 : v < -32768 ? -32768 : v, true);
+    }
+    return new Uint8Array(buf);
+  }
+  function encodeWav16(sound, seed) { return encodeWav(sound, 16, seed); }
+
+  return {
+    read: read, readWav: readWav, readAiff: readAiff, decode: decode,
+    resample: resample, trim: trim, peak: peak, isDualMono: isDualMono, prepare: prepare, outputBits: outputBits,
+    encodeWav: encodeWav, encodeWav16: encodeWav16,
+  };
+})();
+
+if (typeof module !== "undefined") module.exports = PDAudio;
+</script>
+<script>
+/*
+ * Drum patterns for the Performer: reading and writing its drum library
+ * (LIBRARY/DRUMS.LIB, format 6, as scripts/midi2lib.py in Conducting-Performer
+ * writes it), importing MIDI files and exporting patterns as MIDI.
+ *
+ * Plain JavaScript with no browser APIs, so the page and the tests share it.
+ *
+ * A pattern is
+ *   { name, style, bpm, key, swing (50..75), steps (16, 32, 48 or 64),
+ *     lanes: { BD: { gates: [bool x 64], accents: [bool x 64] }, ... } }
+ * with the eight voices of the Performer's drum kit. A pattern's number is its
+ * index in the library: pattern 12 plays kit 012 (program change 12).
+ */
+"use strict";
+
+var DrumLib = (function () {
+  // The library's lane order (voice ids 0..7).
+  var LANE_VOICES = ["BD", "SNR", "CLP", "CHH", "OHH", "P1", "P2", "CYM"];
+  var MAX_STEPS = 64, ROLE_DRUMS = 4, VERSION = 6;
+
+  function emptyLane() {
+    var g = [], a = [];
+    for (var i = 0; i < MAX_STEPS; i++) { g.push(false); a.push(false); }
+    return { gates: g, accents: a };
+  }
+  function emptyPattern(name, style) {
+    var lanes = {};
+    LANE_VOICES.forEach(function (v) { lanes[v] = emptyLane(); });
+    return { name: name || "New Pattern", style: style || "User", bpm: 120, key: 0, swing: 50, steps: 16, lanes: lanes };
+  }
+  function clonePattern(p) {
+    var c = JSON.parse(JSON.stringify(p));
+    return c;
+  }
+
+  // 64-bit masks as two 32-bit halves (JavaScript bit operations are 32-bit)
+  function maskToBools(lo, hi) {
+    var out = [];
+    for (var i = 0; i < MAX_STEPS; i++) out.push(i < 32 ? ((lo >>> i) & 1) === 1 : ((hi >>> (i - 32)) & 1) === 1);
+    return out;
+  }
+  function boolsToMask(b, steps) {
+    var lo = 0, hi = 0;
+    for (var i = 0; i < Math.min(steps, MAX_STEPS); i++) {
+      if (!b[i]) continue;
+      if (i < 32) lo = (lo | (1 << i)) >>> 0; else hi = (hi | (1 << (i - 32))) >>> 0;
+    }
+    return [lo >>> 0, hi >>> 0];
+  }
+
+  // ---------------------------------------------------------------- DRUMS.LIB
+
+  function asciiOf(s) {
+    var out = "";
+    for (var i = 0; i < s.length && out.length < 31; i++) {
+      var c = s.charCodeAt(i);
+      out += c >= 32 && c < 127 ? s[i] : "?";
+    }
+    return out;
+  }
+
+  /* Reads DRUMS.LIB bytes: { patterns: [...], count }. Throws on a file that isn't a format 6 drum library. */
+  function readLibrary(bytes) {
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var magic = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+    if (magic !== "PLIB") throw new Error("This isn't a Performer library file.");
+    var version = bytes[4], role = bytes[5];
+    if (role !== ROLE_DRUMS) throw new Error("This is a Performer library, but not the drum library (DRUMS.LIB).");
+    if (version !== VERSION) throw new Error("This drum library is format " + version + "; the manager reads format 6 (Conducting Performer v29 and later). Rebuild it with midi2lib.");
+    var count = dv.getUint16(6, true);
+    var patterns = [];
+    for (var n = 0; n < count; n++) {
+      var o = dv.getUint32(12 + 4 * n, true);
+      function str() {
+        var len = bytes[o++], s = "";
+        for (var i = 0; i < len; i++) s += String.fromCharCode(bytes[o++]);
+        return s;
+      }
+      var p = emptyPattern();
+      p.name = str();
+      p.style = str();
+      p.bpm = bytes[o++];
+      p.key = bytes[o++];
+      p.steps = Math.max(1, Math.min(4, bytes[o++])) * 16;
+      p.swing = Math.max(50, Math.min(75, bytes[o++]));
+      var lanes = bytes[o++];
+      for (var l = 0; l < lanes; l++) {
+        var voice = bytes[o];
+        var gLo = dv.getUint32(o + 1, true), gHi = dv.getUint32(o + 5, true);
+        var aLo = dv.getUint32(o + 9, true), aHi = dv.getUint32(o + 13, true);
+        o += 17;
+        if (voice < LANE_VOICES.length) {
+          p.lanes[LANE_VOICES[voice]] = { gates: maskToBools(gLo, gHi), accents: maskToBools(aLo, aHi) };
+        }
+      }
+      patterns.push(p);
+    }
+    return { patterns: patterns, count: count };
+  }
+
+  /*
+   * Writes patterns as DRUMS.LIB (format 6). Patterns are written in the order
+   * given (their numbers stay); the style table lists each run of one style, as
+   * the firmware expects (a style runs until the next one starts).
+   */
+  function writeLibrary(patterns) {
+    if (!patterns.length) throw new Error("A library needs at least one pattern.");
+    var records = patterns.map(function (p) {
+      var name = asciiOf(p.name || "Pattern"), style = asciiOf(p.style || "User");
+      var steps = Math.max(16, Math.min(MAX_STEPS, p.steps || 16));
+      var size = 1 + name.length + 1 + style.length + 5 + LANE_VOICES.length * 17;
+      var b = new Uint8Array(size), dv = new DataView(b.buffer), o = 0;
+      b[o++] = name.length; for (var i = 0; i < name.length; i++) b[o++] = name.charCodeAt(i);
+      b[o++] = style.length; for (i = 0; i < style.length; i++) b[o++] = style.charCodeAt(i);
+      b[o++] = Math.max(1, Math.min(255, Math.round(p.bpm || 120)));
+      b[o++] = (p.key || 0) & 0xff;
+      b[o++] = Math.ceil(steps / 16);
+      b[o++] = Math.max(50, Math.min(75, Math.round(p.swing || 50)));
+      b[o++] = LANE_VOICES.length;
+      LANE_VOICES.forEach(function (v, vid) {
+        var lane = p.lanes[v] || emptyLane();
+        var g = boolsToMask(lane.gates, steps), a = boolsToMask(lane.accents.map(function (x, s) { return x && lane.gates[s]; }), steps);
+        b[o++] = vid;
+        dv.setUint32(o, g[0], true); dv.setUint32(o + 4, g[1], true);
+        dv.setUint32(o + 8, a[0], true); dv.setUint32(o + 12, a[1], true);
+        o += 16;
+      });
+      return b;
+    });
+    // style table: runs of one style
+    var runs = [];
+    patterns.forEach(function (p, i) {
+      var s = asciiOf(p.style || "User");
+      if (!runs.length || runs[runs.length - 1].name !== s) runs.push({ first: i, name: s });
+    });
+    var tableSize = 1 + runs.reduce(function (n, r) { return n + 3 + r.name.length; }, 0);
+    var headerSize = 12 + 4 * records.length;
+    var recordsSize = records.reduce(function (n, r) { return n + r.length; }, 0);
+    var out = new Uint8Array(headerSize + recordsSize + tableSize), dv = new DataView(out.buffer);
+    out.set([0x50, 0x4c, 0x49, 0x42], 0);    // PLIB
+    out[4] = VERSION; out[5] = ROLE_DRUMS;
+    dv.setUint16(6, records.length, true);
+    dv.setUint32(8, headerSize + recordsSize, true);
+    var o = headerSize;
+    records.forEach(function (r, i) { dv.setUint32(12 + 4 * i, o, true); out.set(r, o); o += r.length; });
+    out[o++] = runs.length;
+    runs.forEach(function (r) {
+      dv.setUint16(o, r.first, true); o += 2;
+      out[o++] = r.name.length;
+      for (var i = 0; i < r.name.length; i++) out[o++] = r.name.charCodeAt(i);
+    });
+    return out;
+  }
+
+  // ---------------------------------------------------------------- MIDI
+
+  /* Standard MIDI file -> { ppq, notes: [{ tick, note, velocity }], bpm }. */
+  function parseMidi(bytes) {
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    function s4(o) { return String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]); }
+    if (s4(0) !== "MThd") throw new Error("This isn't a MIDI file.");
+    var hlen = dv.getUint32(4), ntracks = dv.getUint16(10), division = dv.getUint16(12);
+    if (division & 0x8000) throw new Error("This MIDI file uses SMPTE time, which isn't supported.");
+    var ppq = division, pos = 8 + hlen, notes = [], tempo = 0;
+    for (var t = 0; t < ntracks && pos + 8 <= bytes.length; t++) {
+      if (s4(pos) !== "MTrk") break;
+      var len = dv.getUint32(pos + 4), o = pos + 8, end = Math.min(bytes.length, o + len), tick = 0, status = 0;
+      pos = o + len;
+      function vlq() { var v = 0, b; do { b = bytes[o++]; v = (v << 7) | (b & 0x7f); } while (b & 0x80 && o < end); return v; }
+      while (o < end) {
+        tick += vlq();
+        var b = bytes[o];
+        if (b === 0xff) {
+          var type = bytes[o + 1]; o += 2; var ml = vlq();
+          if (type === 0x51 && ml === 3 && !tempo) tempo = (bytes[o] << 16) | (bytes[o + 1] << 8) | bytes[o + 2];
+          o += ml;
+          continue;
+        }
+        if (b === 0xf0 || b === 0xf7) { o++; o += vlq(); continue; }
+        if (b & 0x80) { status = b; o++; }
+        var kind = status & 0xf0, d1 = bytes[o], d2 = 0;
+        if (kind === 0xc0 || kind === 0xd0) { o += 1; continue; }
+        d2 = bytes[o + 1]; o += 2;
+        if (kind === 0x90 && d2 > 0) notes.push({ tick: tick, note: d1, velocity: d2 });
+      }
+    }
+    notes.sort(function (a, b) { return a.tick - b.tick || a.note - b.note; });
+    return { ppq: ppq, notes: notes, bpm: tempo ? Math.round(60000000 / tempo) : 0 };
+  }
+
+  // note -> voice, per layout
+  var LAYOUTS = {
+    pack: { name: "Pattern pack (60–67)", map: { 60: "BD", 61: "CLP", 62: "CHH", 63: "OHH", 64: "SNR", 65: "P1", 66: "P2", 67: "CYM" } },
+    gm: { name: "General MIDI drums", map: {
+      35: "BD", 36: "BD", 37: "P1", 38: "SNR", 40: "SNR", 39: "CLP", 42: "CHH", 44: "CHH", 46: "OHH",
+      41: "P2", 43: "P2", 45: "P2", 47: "P1", 48: "P1", 50: "P1", 54: "P2", 56: "P2", 69: "P2", 70: "P2", 75: "P1", 76: "P1",
+      49: "CYM", 51: "CYM", 52: "CYM", 53: "CYM", 55: "CYM", 57: "CYM", 59: "CYM" } },
+    loops: { name: "Loops (36 38 40 47 48 45)", map: { 36: "BD", 38: "SNR", 40: "OHH", 47: "CHH", 48: "P1", 45: "P2" } },
+  };
+
+  function detectLayout(notes) {
+    if (!notes.length) return "gm";
+    var inPack = notes.filter(function (n) { return n.note >= 60 && n.note <= 67; }).length;
+    if (inPack / notes.length >= 0.8) return "pack";
+    var has = {};
+    notes.forEach(function (n) { has[n.note] = true; });
+    if (has[47] && has[40] && !has[42] && !has[46]) return "loops";
+    return "gm";
+  }
+
+  // Performer swing (50..75) from how late the off-beat 16ths are (as midi2lib does)
+  function detectSwing(notes, ppq) {
+    var step = ppq / 4, delays = [];
+    notes.forEach(function (n) {
+      var s = n.tick / step, r = Math.round(s);
+      if (r % 2 === 1 && s - r > 0.02) delays.push(s - r);
+    });
+    if (!delays.length) return 50;
+    delays.sort(function (a, b) { return a - b; });
+    var d = delays[Math.floor(delays.length / 2)];
+    return Math.max(50, Math.min(75, Math.round(50 * (1 + d))));
+  }
+
+  /*
+   * MIDI bytes -> patterns (4 bars each; longer files become several).
+   * opts: { name, style, layout ("auto", "pack", "gm", "loops") }.
+   * Returns { patterns, layout, ignored } (ignored: notes with no voice).
+   */
+  function importMidi(bytes, opts) {
+    opts = opts || {};
+    var midi = parseMidi(bytes);
+    var layout = !opts.layout || opts.layout === "auto" ? detectLayout(midi.notes) : opts.layout;
+    var map = LAYOUTS[layout].map, step = midi.ppq / 4;
+    var swing = detectSwing(midi.notes, midi.ppq);
+    var last = 0, ignored = 0, hits = [];
+    midi.notes.forEach(function (n) {
+      var v = map[n.note];
+      if (!v) { ignored++; return; }
+      var s = Math.round(n.tick / step);
+      hits.push({ step: s, voice: v, accent: n.velocity >= 100 });
+      if (s > last) last = s;
+    });
+    var total = Math.max(16, Math.ceil((last + 1) / 16) * 16);
+    var parts = Math.ceil(total / MAX_STEPS), patterns = [];
+    for (var k = 0; k < parts; k++) {
+      var p = emptyPattern((opts.name || "Imported") + (parts > 1 ? " " + (k + 1) : ""), opts.style || "Imported");
+      p.bpm = midi.bpm || 120;
+      p.swing = swing;
+      p.steps = Math.min(MAX_STEPS, total - k * MAX_STEPS);
+      hits.forEach(function (h) {
+        var s = h.step - k * MAX_STEPS;
+        if (s < 0 || s >= p.steps) return;
+        p.lanes[h.voice].gates[s] = true;
+        if (h.accent) p.lanes[h.voice].accents[s] = true;
+      });
+      patterns.push(p);
+    }
+    return { patterns: patterns, layout: layout, ignored: ignored };
+  }
+
+  // the General MIDI note of each voice (as the Performer's kit track sends them)
+  var GM_NOTES = { BD: 36, SNR: 38, CLP: 39, CHH: 42, OHH: 46, P1: 37, P2: 45, CYM: 49 };
+  var PACK_NOTES = { BD: 60, CLP: 61, CHH: 62, OHH: 63, SNR: 64, P1: 65, P2: 66, CYM: 67 };
+
+  /*
+   * A pattern -> a type 0 MIDI file on channel 10, swing applied, velocity
+   * 127 accented and 90 otherwise. opts.layout: "gm" (default) or "pack".
+   */
+  function exportMidi(p, opts) {
+    opts = opts || {};
+    var notes = opts.layout === "pack" ? PACK_NOTES : GM_NOTES;
+    var ppq = 96, stepTicks = ppq / 4, gate = stepTicks / 2, events = [];
+    var swing = Math.max(50, Math.min(75, p.swing || 50));
+    function swung(s) { return s % 2 === 1 ? Math.round((s - 1) * stepTicks + 2 * stepTicks * swing / 100) : s * stepTicks; }
+    LANE_VOICES.forEach(function (v) {
+      var lane = p.lanes[v];
+      for (var s = 0; s < p.steps; s++) {
+        if (!lane.gates[s]) continue;
+        var t = swung(s);
+        events.push({ t: t, b: [0x99, notes[v], lane.accents[s] ? 127 : 90] });
+        events.push({ t: t + gate, b: [0x89, notes[v], 0] });
+      }
+    });
+    events.sort(function (a, b) { return a.t - b.t || (a.b[0] & 0x10) - (b.b[0] & 0x10); });
+    var body = [];
+    function vlq(v) {
+      var stack = [v & 0x7f];
+      while ((v >>= 7)) stack.unshift((v & 0x7f) | 0x80);
+      body.push.apply(body, stack);
+    }
+    var tempo = Math.round(60000000 / Math.max(1, p.bpm || 120));
+    vlq(0); body.push(0xff, 0x51, 3, (tempo >> 16) & 255, (tempo >> 8) & 255, tempo & 255);
+    var name = asciiOf(p.name || "Pattern");
+    vlq(0); body.push(0xff, 0x03, name.length); for (var i = 0; i < name.length; i++) body.push(name.charCodeAt(i));
+    var now = 0;
+    events.forEach(function (e) { vlq(e.t - now); now = e.t; body.push.apply(body, e.b); });
+    var endTick = p.steps * stepTicks;
+    vlq(Math.max(0, endTick - now)); body.push(0xff, 0x2f, 0);
+    var out = new Uint8Array(14 + 8 + body.length), dv = new DataView(out.buffer);
+    out.set([0x4d, 0x54, 0x68, 0x64], 0); dv.setUint32(4, 6); dv.setUint16(8, 0); dv.setUint16(10, 1); dv.setUint16(12, ppq);
+    out.set([0x4d, 0x54, 0x72, 0x6b], 14); dv.setUint32(18, body.length);
+    out.set(body, 22);
+    return out;
+  }
+
+  // seconds from the pattern start to step s (the Performer's swing on the 1/16 grid)
+  function stepTime(s, bpm, swing) {
+    var step = 60 / (bpm || 120) / 4;
+    return s % 2 === 1 ? (s - 1) * step + 2 * step * (swing || 50) / 100 : s * step;
+  }
+
+  return {
+    LANE_VOICES: LANE_VOICES, MAX_STEPS: MAX_STEPS, LAYOUTS: LAYOUTS,
+    emptyPattern: emptyPattern, clonePattern: clonePattern,
+    readLibrary: readLibrary, writeLibrary: writeLibrary,
+    parseMidi: parseMidi, detectLayout: detectLayout, importMidi: importMidi, exportMidi: exportMidi,
+    stepTime: stepTime,
+  };
+})();
+
+if (typeof module !== "undefined") module.exports = DrumLib;
+</script>
+<script>
+/*
+ * The built-in sounds for previews, made with Web Audio (no samples needed):
+ * a drum kit in the manner of a 1980s drum machine (a short, punchy kick, a
+ * tight snare, metallic hats and cymbal, a layered clap, two toms), a bass, a
+ * lead and a soft chord voice.
+ *
+ * Every sound is scheduled at a time on an AudioContext and goes to `out`.
+ * The drum voices are the Performer's eight: BD SNR CLP CHH OHH P1 P2 CYM.
+ */
+"use strict";
+
+var PDSynth = (function () {
+
+  var noise = null;
+  function noiseBuffer(ctx) {
+    if (!noise || noise.sampleRate !== ctx.sampleRate) {
+      noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      var d = noise.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noise;
+  }
+  function noiseSource(ctx, t, dur) {
+    var n = ctx.createBufferSource();
+    n.buffer = noiseBuffer(ctx);
+    n.start(t, Math.random() * 0.5);
+    n.stop(t + dur);
+    return n;
+  }
+  function hz(pitch) { return 440 * Math.pow(2, (pitch - 69) / 12); }
+  function env(g, t, level, decay) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(level, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  }
+
+  // the hats' and cymbal's metal: six square waves at inharmonic ratios
+  var METAL = [1, 1.483, 1.932, 2.546, 2.630, 3.897];
+  function metal(ctx, t, dur, base) {
+    var mix = ctx.createGain();
+    mix.gain.value = 0.45;
+    METAL.forEach(function (r) {
+      var o = ctx.createOscillator();
+      o.type = "square";
+      o.frequency.value = base * r;
+      o.connect(mix);
+      o.start(t); o.stop(t + dur);
+    });
+    return mix;
+  }
+
+  var openHat = null;   // the open hat, cut by the closed one (as on the drum machines)
+
+  /* One drum hit: voice BD SNR CLP CHH OHH P1 P2 CYM, accent true / false (or a gain 0..1). */
+  function drum(ctx, out, t, voice, accent) {
+    var level = typeof accent === "number" ? accent : (accent ? 1 : 0.62);
+    var g = ctx.createGain();
+    g.connect(out);
+    var o, n, f, hp;
+    switch (voice) {
+    case "BD":
+      o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(160, t);
+      o.frequency.exponentialRampToValueAtTime(52, t + 0.045);
+      env(g, t, level * 0.8, 0.38);
+      o.connect(g); o.start(t); o.stop(t + 0.4);
+      // the beater's click
+      var click = ctx.createGain(); click.connect(out);
+      env(click, t, level * 0.35, 0.012);
+      hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2500;
+      noiseSource(ctx, t, 0.02).connect(hp); hp.connect(click);
+      break;
+    case "SNR":
+      [185, 330].forEach(function (fr, k) {
+        var to = ctx.createOscillator(), tg = ctx.createGain();
+        to.type = "triangle"; to.frequency.setValueAtTime(fr * 1.15, t); to.frequency.exponentialRampToValueAtTime(fr, t + 0.02);
+        env(tg, t, level * (k ? 0.35 : 0.5), 0.11);
+        to.connect(tg); tg.connect(out); to.start(t); to.stop(t + 0.15);
+      });
+      f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1400;
+      env(g, t, level * 0.6, 0.2);
+      noiseSource(ctx, t, 0.22).connect(f); f.connect(g);
+      break;
+    case "CLP":
+      // three quick bursts, then the room
+      f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1100; f.Q.value = 1.4;
+      f.connect(g);
+      g.gain.setValueAtTime(0.0001, t);
+      [0, 0.011, 0.022].forEach(function (d) {
+        g.gain.setValueAtTime(level * 1.6, t + d);
+        g.gain.exponentialRampToValueAtTime(level * 0.2, t + d + 0.009);
+      });
+      g.gain.setValueAtTime(level * 1.0, t + 0.031);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      noiseSource(ctx, t, 0.22).connect(f);
+      break;
+    case "CHH":
+    case "OHH":
+    case "CYM":
+      var dur = voice === "CHH" ? 0.06 : voice === "OHH" ? 0.42 : 1.3;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = voice === "CYM" ? 7000 : 10000; bp.Q.value = 0.8;
+      hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = voice === "CYM" ? 4500 : 7000;
+      metal(ctx, t, dur + 0.05, voice === "CYM" ? 300 : 400).connect(bp);
+      bp.connect(hp); hp.connect(g);
+      env(g, t, level * (voice === "CYM" ? 0.8 : 1), dur);
+      if (voice === "CHH" && openHat && openHat.end > t) {
+        // the closed hat cuts the open one
+        openHat.g.gain.cancelScheduledValues(t);
+        openHat.g.gain.setTargetAtTime(0.0001, t, 0.004);
+      }
+      if (voice === "OHH") openHat = { g: g, end: t + dur };
+      break;
+    case "P1":
+    case "P2":
+      // the toms: low and mid
+      var from = voice === "P1" ? 150 : 215, to2 = voice === "P1" ? 105 : 160;
+      o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(from, t);
+      o.frequency.exponentialRampToValueAtTime(to2, t + 0.2);
+      env(g, t, level * 0.8, 0.32);
+      o.connect(g); o.start(t); o.stop(t + 0.35);
+      break;
+    default:
+      break;
+    }
+  }
+
+  /* A bass note: a sawtooth and a square an octave down, through a filter that closes. */
+  function bass(ctx, out, t, dur, pitch, accent) {
+    var level = accent ? 0.5 : 0.36;
+    var f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = "lowpass"; f.Q.value = 7;
+    var top = accent ? 2400 : 1500;
+    f.frequency.setValueAtTime(top, t);
+    f.frequency.exponentialRampToValueAtTime(220, t + Math.max(0.08, Math.min(dur, 0.3)));
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(level, t + 0.004);
+    g.gain.setValueAtTime(level, t + Math.max(0.01, dur - 0.02));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04);
+    [["sawtooth", 1, 0.7], ["square", 0.5, 0.45]].forEach(function (w) {
+      var o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = w[0]; o.frequency.value = hz(pitch) * w[1]; og.gain.value = w[2];
+      o.connect(og); og.connect(f);
+      o.start(t); o.stop(t + dur + 0.06);
+    });
+    f.connect(g); g.connect(out);
+  }
+
+  /* A lead note: two slightly detuned saws, a little filter movement. */
+  function lead(ctx, out, t, dur, pitch, accent) {
+    var level = accent ? 0.3 : 0.22;
+    var f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = "lowpass"; f.Q.value = 2;
+    var base = Math.min(7000, hz(pitch) * 8);
+    f.frequency.setValueAtTime(base * 1.6, t);
+    f.frequency.exponentialRampToValueAtTime(base, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(level, t + 0.008);
+    g.gain.setValueAtTime(level * 0.8, t + Math.max(0.02, dur - 0.03));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.08);
+    [-6, 6].forEach(function (cents) {
+      var o = ctx.createOscillator();
+      o.type = "sawtooth"; o.frequency.value = hz(pitch); o.detune.value = cents;
+      o.connect(f); o.start(t); o.stop(t + dur + 0.1);
+    });
+    f.connect(g); g.connect(out);
+  }
+
+  /* A chord tone: soft attack and release (k = 0 is the bass note, played by the bass). */
+  function chordTone(ctx, out, t, dur, pitch, k) {
+    if (k === 0) { bass(ctx, out, t, dur, pitch, false); return; }
+    var g = ctx.createGain(), f = ctx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 2200;
+    var level = 0.09;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(level, t + 0.06);
+    g.gain.setValueAtTime(level, t + Math.max(0.07, dur - 0.08));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.15);
+    [["sawtooth", -7], ["triangle", 7]].forEach(function (w) {
+      var o = ctx.createOscillator();
+      o.type = w[0]; o.frequency.value = hz(pitch); o.detune.value = w[1];
+      o.connect(f); o.start(t); o.stop(t + dur + 0.2);
+    });
+    f.connect(g); g.connect(out);
+  }
+
+  return { drum: drum, bass: bass, lead: lead, chordTone: chordTone, VOICES: ["BD", "SNR", "CLP", "CHH", "OHH", "P1", "P2", "CYM"] };
+})();
+</script>
+<script>
+/*
+ * D-9000's folder on the SD card: reading it, and writing the changes back.
+ *
+ * A card is
+ *   { mode: "direct" | "files" | "new", root, samples, own (folder handles, direct only), plugin,
+ *     kits: [kit], lib: { state, patterns, dirty }, removed: [kit] }
+ * a kit
+ *   { name, orig (its name on the SD card, or null), files: [file], extras: [{ path, file }] }
+ * and a file
+ *   { name, orig (its name on the SD card, or null), blob: () => Promise of a Blob }
+ * Nothing is written before save().
+ */
+"use strict";
+
+var Card = (function () {
+  var LIB = "DRUMS.LIB", LIB_MAX = 65536;
+
+  function same(a, b) { return Kit.compareNoCase(a, b) === 0; }
+  function sortKits(card) { card.kits.sort(function (a, b) { return Kit.compareNoCase(a.name, b.name); }); }
+  function sortFiles(kit) { kit.files.sort(function (a, b) { return Kit.compareNoCase(a.name, b.name); }); }
+  async function child(dir, name) { try { return await dir.getDirectoryHandle(name); } catch (e) { return null; } }
+  async function childFile(dir, name) { try { return await (await dir.getFileHandle(name)).getFile(); } catch (e) { return null; } }
+  async function entries(dir) { var out = []; for await (var e of dir.values()) out.push(e); return out; }
+  function empty(mode) {
+    return { mode: mode, root: null, samples: null, own: null, plugin: null, kits: [], removed: [], lib: { state: "none", patterns: [], dirty: false } };
+  }
+
+  // ---------------------------------------------------------------- reading
+
+  async function readLib(card, blob, from) {
+    if (!blob) return;
+    card.lib.size = blob.size;
+    try {
+      card.lib.patterns = DrumLib.readLibrary(new Uint8Array(await blob.arrayBuffer())).patterns;
+      card.lib.state = from;                     // "own" or "performer"
+    } catch (e) { card.lib.state = "bad"; card.lib.error = e instanceof RangeError ? "The file is damaged." : e.message; }
+  }
+
+  // "v0.9.0-beta.3" from the plug-in file
+  async function pluginVersion(file) {
+    var s = new TextDecoder("latin1").decode(await file.arrayBuffer()), m = /v(\d+\.\d+\.\d+(?:-[a-z0-9.]+)?)\0/.exec(s);
+    return m ? m[1] : "an unknown version";
+  }
+
+  // the SD card, its samples folder, or D-9000's own folder
+  async function openDirect(dir) {
+    var card = empty("direct");
+    if (same(dir.name, "D-9000")) card.own = dir;
+    else if (same(dir.name, "samples")) card.samples = dir;
+    else {
+      card.root = dir;
+      card.samples = await child(dir, "samples");
+      if (!card.samples && !(await child(dir, "programs"))) throw new Error("That folder isn't a disting NT SD card: it has no samples or programs folder. Choose the SD card itself.");
+    }
+    if (card.samples) card.own = await child(card.samples, "D-9000");
+    await read(card);
+    return card;
+  }
+
+  async function read(card) {
+    card.kits = []; card.removed = []; card.lib = { state: "none", patterns: [], dirty: false };
+    if (card.own) {
+      for (var e of await entries(card.own)) {
+        if (e.kind !== "directory" || e.name[0] === ".") continue;
+        var kit = { name: e.name, orig: e.name, files: [], extras: [] };
+        for (var f of await entries(e)) {
+          if (f.kind === "file" && Kit.isWav(f.name)) kit.files.push(onCard(f));
+          else if (f.name[0] !== ".") kit.extras.push({ path: f.name, folder: f.kind === "directory" });
+        }
+        sortFiles(kit);
+        card.kits.push(kit);
+      }
+      await readLib(card, await childFile(card.own, LIB), "own");
+    }
+    if (card.lib.state === "none" && card.samples) {
+      var dk = await child(card.samples, "DrumkitLib");
+      if (dk) await readLib(card, await childFile(dk, LIB), "performer");
+    }
+    if (card.root) {
+      var p = await child(card.root, "programs"), pl = p && await child(p, "plug-ins"), o = pl && await childFile(pl, "D9000.o");
+      card.plugin = o ? await pluginVersion(o) : null;
+    }
+    sortKits(card);
+  }
+  function onCard(handle) { return { name: handle.name, orig: handle.name, blob: function () { return handle.getFile(); } }; }
+
+  // a folder picked or dropped in a browser that can't write: [{ path, file }]
+  async function openFiles(list) {
+    var card = empty("files"), parts = list.map(function (f) { return { p: f.path.split("/").filter(Boolean), file: f.file }; });
+    var own = parts.map(function (x) {
+      for (var i = 0; i < x.p.length - 1; i++) if (same(x.p[i], "D-9000")) return { p: x.p.slice(i + 1), file: x.file };
+      return null;
+    }).filter(Boolean);
+    if (!own.length) throw new Error("There's no D-9000 folder in there. Choose samples/D-9000 on the SD card.");
+    var libFile = null;
+    own.forEach(function (x) {
+      if (x.p.some(function (s) { return s[0] === "."; })) return;
+      if (x.p.length === 1) { if (same(x.p[0], LIB)) libFile = x.file; return; }
+      var kit = card.kits.filter(function (k) { return k.name === x.p[0]; })[0];
+      if (!kit) card.kits.push(kit = { name: x.p[0], orig: x.p[0], files: [], extras: [] });
+      if (x.p.length === 2 && Kit.isWav(x.p[1])) kit.files.push({ name: x.p[1], orig: x.p[1], blob: function () { return Promise.resolve(x.file); } });
+      else kit.extras.push({ path: x.p.slice(1).join("/"), file: x.file });
+    });
+    card.kits.forEach(sortFiles);
+    sortKits(card);
+    await readLib(card, libFile, "own");
+    return card;
+  }
+
+  // ---------------------------------------------------------------- what changed
+
+  function removedFiles(kit) {
+    return (kit.origFiles || []).filter(function (n) { return !kit.files.some(function (f) { return same(f.name, n); }); });
+  }
+  function kitChanged(kit) {
+    return kit.orig !== kit.name || removedFiles(kit).length > 0 || kit.files.some(function (f) { return f.orig !== f.name; });
+  }
+  function changes(card) {
+    var out = { added: [], renamed: [], edited: [], removed: card.removed.slice(), moved: [], lib: card.lib.dirty };
+    card.kits.forEach(function (k) {
+      if (k.orig === null) out.added.push(k);
+      else if (k.orig !== k.name) out.renamed.push(k);
+      else if (kitChanged(k)) out.edited.push(k);
+    });
+    // kits the module knew by another number (MIDI programs)
+    (card.places || []).forEach(function (orig, i) {
+      var now = card.kits.findIndex(function (k) { return k.orig === orig; });
+      if (now >= 0 && now !== i) out.moved.push({ kit: card.kits[now], from: i + 1, to: now + 1 });
+    });
+    out.any = !!(out.added.length || out.renamed.length || out.edited.length || out.removed.length || out.lib);
+    return out;
+  }
+  // remembers the card as it is now, to compare with
+  function settle(card) {
+    card.places = card.kits.map(function (k) { return k.orig; });
+    card.kits.forEach(function (k) { k.origFiles = k.files.map(function (f) { return f.name; }); });
+  }
+
+  // a name no other kit has, now or still on the SD card
+  function nameTaken(card, name, except) {
+    return card.kits.concat(card.removed).some(function (k) { return k !== except && (same(k.name, name) || (k.orig && same(k.orig, name))); });
+  }
+
+  // ---------------------------------------------------------------- writing
+
+  async function writeFile(dir, name, blob) {
+    var h = await dir.getFileHandle(name, { create: true }), w = await h.createWritable();
+    await w.write(blob);
+    await w.close();
+    if ((await h.getFile()).size !== blob.size) throw new Error(name + " wasn't written completely. Is the SD card full?");
+    // the invisible file macOS may add beside it
+    try { await dir.removeEntry("._" + name); } catch (e) {}
+    return h;
+  }
+  async function removeEntry(dir, name) {
+    try { await dir.removeEntry(name, { recursive: true }); } catch (e) { if (e.name !== "NotFoundError") throw e; }
+  }
+  async function copyFolder(from, to) {
+    for (var e of await entries(from)) {
+      if (e.name.slice(0, 2) === "._") continue;
+      if (e.kind === "file") await writeFile(to, e.name, await e.getFile());
+      else await copyFolder(e, await to.getDirectoryHandle(e.name, { create: true }));
+    }
+  }
+
+  async function saveKit(card, kit) {
+    // everything to write is in memory first: a file may replace the one it was made from
+    var writes = [];
+    for (var f of kit.files) if (f.orig !== f.name || kit.orig === null) writes.push({ f: f, blob: new Blob([await (await f.blob()).arrayBuffer()]) });
+    var gone = removedFiles(kit), dir;
+    if (kit.orig !== null && kit.orig !== kit.name) {
+      var old = await card.own.getDirectoryHandle(kit.orig), from = old, temp = null;
+      if (same(kit.orig, kit.name)) {
+        // only capitals changed: the SD card sees one name, so the kit goes by way of another
+        temp = kit.name + " (moving)";
+        from = await card.own.getDirectoryHandle(temp, { create: true });
+        await copyFolder(old, from);
+        await removeEntry(card.own, kit.orig);
+      }
+      dir = await card.own.getDirectoryHandle(kit.name, { create: true });
+      await copyFolder(from, dir);
+      await removeEntry(card.own, temp || kit.orig);
+      for (var u of kit.files) if (u.orig === u.name) Object.assign(u, onCard(await dir.getFileHandle(u.name)));
+    } else dir = await card.own.getDirectoryHandle(kit.name, { create: true });
+    kit.orig = kit.name;
+    for (var w of writes) { var h = await writeFile(dir, w.f.name, w.blob); Object.assign(w.f, onCard(h)); }
+    for (var n of gone) await removeEntry(dir, n);
+    kit.origFiles = kit.files.map(function (x) { return x.name; });
+  }
+
+  function libBytes(card) {
+    var b = DrumLib.writeLibrary(card.lib.patterns);
+    if (b.length > LIB_MAX) throw new Error("The patterns take " + Math.ceil(b.length / 1024) + " KB, and D-9000 reads up to 64 KB. Delete some patterns first.");
+    return b;
+  }
+
+  // Each kit is done before the next one starts, so after an error saving again goes on from there.
+  async function save(card, progress) {
+    var c = changes(card), lib = c.lib ? libBytes(card) : null;
+    if (!card.own) {
+      if (!card.samples) card.samples = await card.root.getDirectoryHandle("samples", { create: true });
+      card.own = await card.samples.getDirectoryHandle("D-9000", { create: true });
+    }
+    // new kits first: they may be copies of sounds in a kit that changes after them
+    for (var k of c.added.concat(c.edited, c.renamed)) { progress("Writing " + k.name + "…"); await saveKit(card, k); }
+    if (lib) {
+      progress("Writing the patterns…");
+      var old = await childFile(card.own, LIB);
+      if (old) await writeFile(card.own, "DRUMS.BAK", new Blob([await old.arrayBuffer()]));
+      await writeFile(card.own, LIB, new Blob([lib]));
+      card.lib.dirty = false; card.lib.state = "own";
+    }
+    while (card.removed.length) { progress("Deleting " + card.removed[0].orig + "…"); await removeEntry(card.own, card.removed[0].orig); card.removed.shift(); }
+    await read(card);
+    settle(card);
+  }
+
+  // ---------------------------------------------------------------- a zip, stored without compression
+
+  var crcTable = null;
+  function crc32(b) {
+    if (!crcTable) { crcTable = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcTable[n] = c >>> 0; } }
+    var r = 0xffffffff;
+    for (var i = 0; i < b.length; i++) r = crcTable[(r ^ b[i]) & 255] ^ (r >>> 8);
+    return (r ^ 0xffffffff) >>> 0;
+  }
+  function makeZip(files) {      // [{ path, bytes }]
+    var parts = [], central = [], at = 0, now = new Date();
+    var time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    var date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    files.forEach(function (f) {
+      var name = new TextEncoder().encode(f.path), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46)), crc = crc32(f.bytes);
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(10, time, true); h.setUint16(12, date, true);
+      h.setUint32(14, crc, true); h.setUint32(18, f.bytes.length, true); h.setUint32(22, f.bytes.length, true); h.setUint16(26, name.length, true);
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true); c.setUint16(12, time, true); c.setUint16(14, date, true);
+      c.setUint32(16, crc, true); c.setUint32(20, f.bytes.length, true); c.setUint32(24, f.bytes.length, true); c.setUint16(28, name.length, true); c.setUint32(42, at, true);
+      parts.push(h.buffer, name, f.bytes); central.push(c.buffer, name);
+      at += 30 + name.length + f.bytes.length;
+    });
+    var size = central.reduce(function (n, x) { return n + x.byteLength; }, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, at, true);
+    return new Blob(parts.concat(central, [e.buffer]), { type: "application/zip" });
+  }
+  // the whole D-9000 folder
+  async function zip(card) {
+    var out = [];
+    async function add(path, blob) { out.push({ path: "D-9000/" + path, bytes: new Uint8Array(await blob.arrayBuffer()) }); }
+    for (var k of card.kits) {
+      for (var f of k.files) await add(k.name + "/" + f.name, await f.blob());
+      for (var x of k.extras) if (x.file) await add(k.name + "/" + x.path, x.file);
+    }
+    if (card.lib.patterns.length) out.push({ path: "D-9000/" + LIB, bytes: libBytes(card) });
+    return makeZip(out);
+  }
+
+  // ---------------------------------------------------------------- a WAV's header, without reading it all
+
+  /* { rate, channels, bits, float, frames }, or { error } for one the NT can't play. */
+  async function wavInfo(blob) {
+    async function at(o, n) { return new DataView(await blob.slice(o, o + n).arrayBuffer()); }
+    function id(d, o) { return String.fromCharCode(d.getUint8(o), d.getUint8(o + 1), d.getUint8(o + 2), d.getUint8(o + 3)); }
+    if (blob.size < 12) return { error: blob.size ? "It isn't a WAV file." : "The file is empty." };
+    var h = await at(0, 12);
+    if (id(h, 0) !== "RIFF" || id(h, 8) !== "WAVE") return { error: "It isn't a WAV file inside." };
+    var pos = 12, fmt = null, data = -1;
+    for (var n = 0; pos + 8 <= blob.size && data < 0 && n < 200; n++) {
+      var c = await at(pos, 34), len = c.getUint32(4, true);
+      if (id(c, 0) === "fmt " && c.byteLength >= 24) {
+        fmt = { format: c.getUint16(8, true), channels: c.getUint16(10, true), rate: c.getUint32(12, true), bits: c.getUint16(22, true) };
+        if (fmt.format === 0xfffe && c.byteLength >= 34) fmt.format = c.getUint16(32, true);
+      } else if (id(c, 0) === "data") data = Math.min(len, blob.size - pos - 8);
+      pos += 8 + len + (len & 1);
+    }
+    if (!fmt || data < 0) return { error: "Its header is damaged." };
+    if (!(fmt.format === 1 && [8, 16, 24, 32].indexOf(fmt.bits) >= 0) && !(fmt.format === 3 && fmt.bits === 32)) return { error: "It's a compressed or unusual kind of WAV." };
+    if (fmt.channels < 1 || fmt.channels > 2) return { error: "It has " + fmt.channels + " channels; mono and stereo work." };
+    var frames = Math.floor(data / (fmt.channels * fmt.bits / 8));
+    if (!frames) return { error: "It has no sound in it." };
+    return { rate: fmt.rate, channels: fmt.channels, bits: fmt.bits, float: fmt.format === 3, frames: frames };
+  }
+  // what a sound takes in the plug-in's memory (16-bit)
+  function memory(info) { return info && !info.error ? info.frames * info.channels * 2 : 0; }
+
+  return {
+    LIB_MAX: LIB_MAX, empty: empty, openDirect: openDirect, openFiles: openFiles, settle: settle, changes: changes, nameTaken: nameTaken,
+    sortKits: sortKits, sortFiles: sortFiles, save: save, zip: zip, wavInfo: wavInfo, memory: memory, same: same,
+  };
+})();
+
+if (typeof module !== "undefined") module.exports = Card;
+</script>
+<script>
+/*
+ * The page: opening and saving the SD card, the Kits page and the Check page.
+ */
+"use strict";
+
+var App = (function () {
+  var VOICES = Kit.VOICES, MEMORY = 2 * 1048576;      // Drum memory MB: 2 by default
+  var card = null, sel = -1, page = "Kits", busy = false, issues = [];
+  var canWrite = !!window.showDirectoryPicker;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function button(text, cls, fn) { var b = el("button", "btn small " + (cls || ""), text); b.type = "button"; b.addEventListener("click", fn); return b; }
+  function say(id, text, kind) { $(id).textContent = text || ""; $(id).className = "status" + (kind ? " " + kind : ""); }
+  function plural(n, what) { return n + " " + what + (n === 1 ? "" : "s"); }
+  function download(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+  }
+  // body: text, or nodes. Resolves to true or false.
+  function ask(body, yes) {
+    var d = $("dialog");
+    $("dialogBody").replaceChildren.apply($("dialogBody"), [].concat(body).map(function (b) { return typeof b === "string" ? el("p", null, b) : b; }));
+    $("dialogYes").textContent = yes;
+    d.returnValue = "no";
+    d.showModal();
+    return new Promise(function (res) { d.addEventListener("close", function () { res(d.returnValue === "yes"); }, { once: true }); });
+  }
+
+  // ---------------------------------------------------------------- opening
+
+  async function use(c, name) {
+    Card.settle(c);
+    card = c; card.label = name;
+    sel = card.kits.length ? 0 : -1;
+    $("start").hidden = true; $("work").hidden = false;
+    Patterns.reset();
+    render();
+  }
+  async function discard() {
+    if (!card || !Card.changes(card).any) return true;
+    return ask("You have changes that aren't saved. Leave them?", "Leave them");
+  }
+  async function open() {
+    if (!(await discard())) return;
+    if (!canWrite) { $("openFolder").click(); return; }
+    var dir;
+    try { dir = await window.showDirectoryPicker({ id: "d9000", mode: "readwrite" }); }
+    catch (e) { if (e.name !== "AbortError") fail("Couldn't open it: " + e.message); return; }
+    await openDir(dir);
+  }
+  function fail(text) { say(card ? "status" : "startStatus", text, "err"); }
+  async function openDir(dir) {
+    try { say(card ? "status" : "startStatus", "Reading…"); await use(await Card.openDirect(dir), dir.name); say("status", ""); }
+    catch (e) { fail(e.message); }
+  }
+
+  async function save() {
+    var c = Card.changes(card);
+    if (busy || !card.kits.length && !c.any) return;
+    stopSound(); Patterns.stop();
+    if (card.mode !== "direct") {
+      try { download(await Card.zip(card), "D-9000.zip"); }
+      catch (e) { say("status", e.message, "err"); return; }
+      say("status", "Downloaded D-9000.zip. Unzip it and put the D-9000 folder in samples on the SD card. It's the whole folder, so it can replace the one there.", "ok");
+      return;
+    }
+    var list = el("ul");
+    function item(t) { list.append(el("li", null, t)); }
+    function names(a) { return a.map(function (k) { return k.name; }).join(", "); }
+    if (c.added.length) item("New: " + names(c.added));
+    if (c.edited.length) item("Changed: " + names(c.edited));
+    c.renamed.forEach(function (k) { item("Renamed: " + k.orig + " to " + k.name); });
+    if (c.removed.length) item("Deleted, with everything in them: " + c.removed.map(function (k) { return k.orig; }).join(", "));
+    if (c.lib) item("Patterns: " + card.lib.patterns.length + " in DRUMS.LIB" + (card.lib.state === "own" ? " (the old file is kept as DRUMS.BAK)" : ""));
+    var body = [el("h3", null, "Save to the SD card"), list];
+    if (c.removed.length || c.renamed.length) body.push("NT presets find a kit by its name. Those made with a kit you renamed or deleted won't find it.");
+    if (c.moved.length) body.push("New MIDI program numbers: " + c.moved.map(function (m) { return m.kit.name + " " + m.from + " → " + m.to; }).join(", ") + ".");
+    if (!(await ask(body, "Save"))) return;
+    busy = true; renderBar();
+    var name = sel >= 0 ? card.kits[sel].name : null;
+    try {
+      await Card.save(card, function (t) { say("status", t); });
+      sel = Math.max(card.kits.length ? 0 : -1, card.kits.findIndex(function (k) { return k.name === name; }));
+      Patterns.reset(true);
+      say("status", "Saved. Eject the SD card before you take it out, then restart the NT with it.", "ok");
+    } catch (e) {
+      say("status", "Saving stopped: " + (e.message || e) + " What was done is on the SD card; your other changes are still here, so you can press Save again.", "err");
+    }
+    busy = false;
+    render();
+  }
+
+  async function undoAll() {
+    if (!(await ask("Undo everything since you opened or saved it?", "Undo all"))) return;
+    if (card.mode === "direct") await openDir(card.root || card.samples || card.own);
+    else if (card.source) await openList(card.source);
+    else await use(Card.empty("new"), "New");
+  }
+  async function openList(list) {
+    try { var c = await Card.openFiles(list); c.source = list; await use(c, "D-9000 folder"); say("status", ""); }
+    catch (e) { fail(e.message); }
+  }
+
+  // ---------------------------------------------------------------- drawing
+
+  function render() { if (!card) return; renderBar(); renderKits(); renderKit(); Patterns.render(); check(); }
+  function changed() { renderBar(); renderKits(); check(); }
+
+  function renderBar() {
+    var c = Card.changes(card), direct = card.mode === "direct";
+    $("cardName").textContent = direct ? "SD card: " + card.label : card.mode === "files" ? "From your D-9000 folder" : "New D-9000 folder";
+    var meta = [plural(card.kits.length, "kit"), plural(card.lib.patterns.length, "pattern")];
+    if (card.root) meta.push(card.plugin ? "plug-in " + card.plugin : "no D-9000 plug-in");
+    if (c.any) meta.push("changes not saved");
+    $("cardMeta").textContent = meta.join(" · ");
+    $("save").textContent = direct ? "Save to SD card" : "Download zip";
+    $("save").disabled = busy || (direct ? !c.any : !card.kits.length && !card.lib.patterns.length);
+    $("undoAll").disabled = busy || !c.any;
+    $("reopen").disabled = busy;
+  }
+
+  function show(p) {
+    page = p;
+    ["Kits", "Patterns", "Check"].forEach(function (n) {
+      $("page" + n).hidden = n !== p; $("tab" + n).classList.toggle("on", n === p); $("tab" + n).setAttribute("aria-selected", n === p);
+    });
+    if (p !== "Patterns") Patterns.stop();
+    if (p === "Patterns") Patterns.render();
+    if (p === "Kits") renderKit();
+  }
+
+  function kit() { return card && sel >= 0 ? card.kits[sel] : null; }
+  function assigned(k) {
+    var a = Kit.assign(k.files.map(function (f) { return f.name; })), out = {};
+    VOICES.forEach(function (v) { out[v] = a[v] >= 0 ? k.files[a[v]] : null; });
+    return out;
+  }
+  function info(f) { if (!f.info) f.info = f.blob().then(Card.wavInfo).catch(function () { return { error: "It can't be read." }; }); return f.info; }
+
+  function renderKits() {
+    var list = $("kitList"), c = Card.changes(card);
+    list.replaceChildren();
+    card.kits.forEach(function (k, i) {
+      var li = el("li", "pitem" + (i === sel ? " on" : "")), b = el("button");
+      b.type = "button";
+      b.append(el("span", "pno", String(i + 1)), el("span", "pname", k.name));
+      var bad = issues.some(function (x) { return x.kit === k && x.level === "bad"; });
+      var tag = bad ? "problem" : k.orig === null ? "new" : c.renamed.indexOf(k) >= 0 || c.edited.indexOf(k) >= 0 ? "changed" : "";
+      if (tag) b.append(el("span", "mark-new" + (bad ? " warn" : ""), tag));
+      b.addEventListener("click", function () { select(i); });
+      li.append(b); list.append(li);
+    });
+  }
+  function select(i) { sel = i; stopSound(); say("kitNote", ""); renderKits(); renderKit(); }
+
+  function fmtSecs(s) { return s < 1 ? Math.round(s * 1000) + " ms" : s.toFixed(2) + " s"; }
+  function fmtMB(b) { return (b / 1048576).toFixed(b < 1048576 ? 2 : 1) + " MB"; }
+
+  var drawn = 0;
+  function renderKit() {
+    var k = kit(), turn = ++drawn;
+    $("kitNone").hidden = !!k; $("kitBody").hidden = !k;
+    if (!k) return;
+    if (document.activeElement !== $("kitName")) $("kitName").value = k.name;
+    var a = assigned(k), box = $("slots");
+    box.replaceChildren();
+    VOICES.forEach(function (v) { box.append(slot(k, v, a[v], turn)); });
+    var rest = k.files.filter(function (f) { return !VOICES.some(function (v) { return a[v] === f; }); });
+    $("unused").textContent = rest.length ? "In the folder but on no drum: " + rest.map(function (f) { return f.name; }).join(", ") + ". On the module you can still pick them for a drum." : "";
+    Promise.all(VOICES.map(function (v) { return a[v] ? info(a[v]) : null; })).then(function (all) {
+      if (turn !== drawn) return;
+      var bytes = all.reduce(function (n, x) { return n + Card.memory(x); }, 0);
+      $("memBar").style.width = Math.min(100, 100 * bytes / MEMORY) + "%";
+      $("memBar").className = bytes > MEMORY ? "over" : "";
+      $("memText").textContent = fmtMB(bytes) + " of the module's 2 MB drum memory" + (bytes > MEMORY ? ": long sounds get cut short, unless you raise Drum memory MB when you add D-9000" : "");
+    });
+  }
+
+  function slot(k, v, f, turn) {
+    var s = el("div", "slot" + (f ? " filled" : "")), head = el("div", "slot-head"), body = el("div", "meta"), act = el("div", "slot-actions");
+    head.append(el("span", "voice", v), el("span", "voice-title", Kit.TITLES[v]));
+    var pick = el("input"); pick.type = "file"; pick.hidden = true; pick.accept = "audio/*,.wav,.aif,.aiff,.aifc"; pick.id = "pick-" + v;
+    pick.addEventListener("change", function () { if (pick.files[0]) put(k, v, pick.files[0]); });
+    if (f) {
+      var wave = el("button", "wave"), canvas = el("canvas"), src = el("span", "src", f.name), line = el("span", null, " ");
+      wave.type = "button"; wave.title = "Play"; wave.setAttribute("aria-label", "Play " + Kit.TITLES[v]);
+      wave.append(canvas); wave.addEventListener("click", function () { play(f); });
+      src.title = f.name;
+      body.append(wave, src, line);
+      info(f).then(function (x) {
+        if (turn !== drawn) return;
+        if (x.error) { line.className = "error"; line.textContent = x.error; return; }
+        line.textContent = fmtSecs(x.frames / x.rate) + " · " + x.rate / 1000 + " kHz · " + x.bits + "-bit · " + (x.channels === 2 ? "stereo" : "mono");
+        sound(f).then(function (snd) { if (turn === drawn) drawWave(canvas, snd); }, function () {});
+      });
+      var hear = button("▶", "", function () { play(f); });
+      hear.title = "Play"; hear.setAttribute("aria-label", "Play " + Kit.TITLES[v]);
+      act.append(hear, button("Replace…", "", function () { pick.click(); }), button("Remove", "danger", function () { take(k, v, f); }));
+    } else {
+      var drop = el("button", "drop", "Drop a sound here, or click to choose one");
+      drop.type = "button"; drop.style.background = "none"; drop.style.font = "inherit"; drop.style.fontSize = "13px";
+      drop.addEventListener("click", function () { pick.click(); });
+      body.append(drop);
+    }
+    s.append(head, body, act, pick);
+    s.addEventListener("dragover", function (e) { e.preventDefault(); e.stopPropagation(); s.classList.add("over"); });
+    s.addEventListener("dragleave", function () { s.classList.remove("over"); });
+    s.addEventListener("drop", function (e) {
+      var files = e.dataTransfer.files, item = e.dataTransfer.items[0], entry = item && item.webkitGetAsEntry && item.webkitGetAsEntry();
+      s.classList.remove("over");
+      if (files.length !== 1 || (entry && entry.isDirectory)) return;       // several, or a folder: the kit takes them
+      e.preventDefault(); e.stopPropagation();
+      put(k, v, files[0]);
+    });
+    return s;
+  }
+
+  function drawWave(canvas, snd) {
+    var dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    var ctx = canvas.getContext("2d"), n = snd.channels[0].length, per = Math.max(1, n / w), mid = h / 2;
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--wave").trim();
+    for (var x = 0; x < w; x++) {
+      var lo = 0, hi = 0, from = Math.floor(x * per), to = Math.min(n, Math.floor((x + 1) * per));
+      snd.channels.forEach(function (ch) { for (var i = from; i < to; i++) { if (ch[i] < lo) lo = ch[i]; if (ch[i] > hi) hi = ch[i]; } });
+      var top = mid - Math.min(1, hi) * (mid - 2), bottom = mid - Math.max(-1, lo) * (mid - 2);
+      ctx.fillRect(x, top, 1, Math.max(1, bottom - top));
+    }
+  }
+
+  // ---------------------------------------------------------------- sounds
+
+  var actx = null, playing = null;
+  function audio() {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function sound(f) {
+    if (!f.sound) f.sound = f.blob().then(function (b) { return b.arrayBuffer(); }).then(function (b) {
+      var s = PDAudio.read(new Uint8Array(b));
+      if (!s || !s.channels.length || !s.channels[0].length) throw new Error("no sound");
+      return s;
+    });
+    return f.sound;
+  }
+  async function buffer(f) {
+    var s = await sound(f), b = audio().createBuffer(s.channels.length, s.channels[0].length, s.rate);
+    s.channels.forEach(function (c, i) { b.copyToChannel(c, i); });
+    return b;
+  }
+  function stopSound() { if (playing) { try { playing.stop(); } catch (e) {} playing = null; } }
+  async function play(f) {
+    try {
+      var b = await buffer(f), src = audio().createBufferSource();
+      stopSound();
+      src.buffer = b; src.connect(actx.destination); src.start(); playing = src;
+    } catch (e) { say("kitNote", f.name + " can't be played.", "err"); }
+  }
+  // the kit's sounds for the pattern player: { BD: AudioBuffer, ... }
+  async function kitBuffers(k) {
+    var a = assigned(k), out = {};
+    await Promise.all(VOICES.map(async function (v) { if (a[v]) try { out[v] = await buffer(a[v]); } catch (e) {} }));
+    return out;
+  }
+
+  // ---------------------------------------------------------------- changing a kit
+
+  var AUDIO = /\.(wav|wave|aif|aiff|aifc|mp3|flac|ogg|oga|opus|m4a|aac|caf)$/i;
+  // a WAV the NT plays is copied as it is; the rest is converted
+  async function convert(file) {
+    var o = { trim: $("optTrim").checked, mono: $("optMono").checked, normalise: $("optNorm").checked, rate: $("optRate").checked ? 48000 : 0 };
+    var x = await Card.wavInfo(file);
+    if (!x.error && !(x.bits === 32 && !x.float) && !o.trim && !o.mono && !o.normalise && !o.rate) return { blob: file, notes: [] };
+    var snd = await PDAudio.decode(await file.arrayBuffer());
+    if (!snd.channels.length || !snd.channels[0].length) throw new Error("There's no sound in it.");
+    if (snd.channels.length > 2) snd = { rate: snd.rate, sourceBits: snd.sourceBits, channels: snd.channels.slice(0, 2) };
+    var p = PDAudio.prepare(snd, o);
+    return { blob: new Blob([PDAudio.encodeWav(p.sound, p.bits, 1)], { type: "audio/wav" }), notes: p.notes };
+  }
+  function entry(name, blob) { return { name: name, orig: null, blob: function () { return Promise.resolve(blob); } }; }
+  function names(k) { return k.files.map(function (f) { return f.name; }); }
+
+  // the sounds that only have a drum because it was free get its name, so they stay on it
+  function pin(k, except) {
+    var a = assigned(k);
+    VOICES.forEach(function (v) {
+      var f = a[v];
+      if (!f || f === except || Kit.voiceForFileName(f.name)) return;
+      var n = Kit.fileNameFor(v, f.name, names(k).filter(function (x) { return x !== f.name; }));
+      if (n) f.name = n;
+    });
+  }
+  // the file of a drum leaves the kit, and so do others that would take its place
+  function clearVoice(k, v, f) {
+    pin(k, f);
+    k.files = k.files.filter(function (x) { return x !== f; });
+  }
+
+  async function put(k, v, file) {
+    say("kitNote", "Reading " + file.name + "…");
+    try {
+      var c = await convert(file), old = assigned(k)[v];
+      if (old) clearVoice(k, v, old); else pin(k, null);
+      var n = Kit.fileNameFor(v, file.name, names(k));
+      if (!n) throw new Error("another file in the kit has that drum");
+      k.files.push(entry(n, c.blob));
+      Card.sortFiles(k);
+      say("kitNote", v + " is now " + n + (c.notes.length ? " (" + c.notes.join(", ") + ")" : "") + ".", "ok");
+    } catch (e) { say("kitNote", "Couldn't use " + file.name + ": " + e.message, "err"); }
+    changed(); renderKit();
+  }
+  function take(k, v, f) {
+    clearVoice(k, v, f);
+    Card.sortFiles(k);
+    var next = assigned(k)[v];
+    say("kitNote", next ? v + " is now " + next.name + ", also in the kit." : v + " is empty now.");
+    changed(); renderKit();
+  }
+  // many sounds: by their names, the rest on free drums, as the module does it
+  async function addMany(k, files) {
+    var ok = files.filter(function (f) { return AUDIO.test(f.name) && !Kit.isHidden(f.name); }), failed = [], used = 0;
+    if (!ok.length) { say("kitNote", "None of those are sound files.", "err"); return; }
+    for (var f of ok) {
+      say("kitNote", "Reading " + f.name + "…");
+      try {
+        var c = await convert(f), base = Kit.cleanName(f.name.replace(/\.[^.]*$/, "")).slice(0, 60) || "Sound", n = base, i = 2;
+        while (names(k).some(function (x) { return Card.same(x, n + ".wav"); })) n = base + " " + i++;
+        k.files.push(entry(n + ".wav", c.blob)); used++;
+      } catch (e) { failed.push(f.name); }
+    }
+    Card.sortFiles(k);
+    say("kitNote", plural(used, "sound") + " added." + (failed.length ? " Couldn't read " + failed.join(", ") + "." : ""), failed.length ? "err" : "ok");
+    changed(); renderKit();
+  }
+
+  function freeName(base) {
+    base = Kit.cleanName(base).slice(0, 36) || "Kit";
+    var n = base, i = 2;
+    while (Card.nameTaken(card, n, null)) n = base + " " + i++;
+    return n;
+  }
+  function addKit(name, files) {
+    var k = { name: freeName(name), orig: null, files: files || [], extras: [] };
+    card.kits.push(k);
+    Card.sortKits(card);
+    select(card.kits.indexOf(k));
+    changed();
+    return k;
+  }
+  // [{ path, file }] -> a kit for each folder that has sounds in it
+  async function addFolders(list) {
+    var by = {}, n = 0;
+    list.forEach(function (x) {
+      var p = x.path.split("/").filter(Boolean);
+      if (p.length < 2 || !AUDIO.test(p[p.length - 1]) || p.some(function (s) { return s[0] === "."; })) return;
+      var dir = p.slice(0, -1).join("/");
+      (by[dir] = by[dir] || []).push(x.file);
+    });
+    for (var dir of Object.keys(by)) {
+      var k = addKit(dir.split("/").pop().replace(/^\d{3}-/, ""), []);
+      await addMany(k, by[dir]); n++;
+    }
+    if (!n) say("kitNote", "There are no sound files in that folder.", "err");
+    else if (n > 1) say("kitNote", n + " kits added.", "ok");
+  }
+
+  function rename(value) {
+    var k = kit(), n = Kit.cleanName(value);
+    if (!k || n === k.name) return;
+    if (!n) { say("kitNote", "A kit needs a name.", "err"); return; }
+    if (Card.nameTaken(card, n, k)) { say("kitNote", "There's already a kit called " + n + (card.removed.length ? ", or there was one until you save" : "") + ".", "err"); return; }
+    k.name = n;
+    Card.sortKits(card);
+    sel = card.kits.indexOf(k);
+    say("kitNote", "");
+    changed();
+  }
+
+  async function filesFromDrop(dt) {
+    var out = [], list = Array.prototype.slice.call(dt.items || []).map(function (i) { return i.webkitGetAsEntry && i.webkitGetAsEntry(); }).filter(Boolean);
+    async function walk(e, path) {
+      if (e.isFile) { out.push({ path: path + e.name, file: await new Promise(function (r, j) { e.file(r, j); }) }); return; }
+      var reader = e.createReader(), batch;
+      do {
+        batch = await new Promise(function (r, j) { reader.readEntries(r, j); });
+        for (var x of batch) await walk(x, path + e.name + "/");
+      } while (batch.length);
+    }
+    for (var e of list) await walk(e, "");
+    return out;
+  }
+
+  // ---------------------------------------------------------------- the check
+
+  var checking = 0;
+  async function check() {
+    var turn = ++checking, out = [], c = card;
+    function add(level, about, text, k) { out.push({ level: level, about: about, text: text, kit: k }); }
+    if (c.root && !c.plugin) add("bad", "Plug-in", "There's no D9000.o in programs/plug-ins. Copy it there from the D-9000 zip.");
+    if (c.root && c.plugin) add("good", "Plug-in", "D-9000 " + c.plugin + " is in programs/plug-ins.");
+    if (!c.kits.length) add("bad", "Kits", "There are no kits in samples/D-9000. D-9000 then shows every folder in samples as a kit.");
+    for (var i = 0; i < c.kits.length; i++) {
+      var k = c.kits[i], a = assigned(k), bytes = 0, missing = [];
+      if (!k.files.length) { add("bad", k.name, "The folder has no WAV files.", k); continue; }
+      for (var f of k.files) {
+        var x = await info(f), on = VOICES.filter(function (v) { return a[v] === f; })[0];
+        if (turn !== checking) return;
+        if (x.error) add(on ? "bad" : "note", k.name, f.name + (on ? " (" + on + ")" : "") + " can't be played. " + x.error, k);
+        else if (on) bytes += Card.memory(x);
+      }
+      VOICES.forEach(function (v) { if (!a[v]) missing.push(v); });
+      if (missing.length) add("note", k.name, "No sound on " + missing.join(", ") + ".", k);
+      if (bytes > MEMORY) add("bad", k.name, "The sounds take " + fmtMB(bytes) + " of 2 MB, so the long ones are cut short. Use shorter sounds, or raise Drum memory MB to " + Math.ceil(bytes / 1048576) + " when you add D-9000.", k);
+      if (k.extras.some(function (x) { return x.folder || x.path.indexOf("/") > 0; })) add("note", k.name, "There's a folder inside this kit. The module counts a folder with sounds as a kit of its own, so the numbers after it may be higher than here.", k);
+      if (i === 128) add("note", "MIDI", "Program change reaches the first 128 kits. The rest can be picked on the module.");
+    }
+    if (c.lib.state === "bad") add("bad", "Patterns", "DRUMS.LIB can't be read. " + c.lib.error);
+    else if (!c.lib.patterns.length) add("note", "Patterns", "There's no pattern library (DRUMS.LIB). The drums still play from MIDI and gates.");
+    else if (c.lib.state === "performer" && !c.lib.dirty) add("note", "Patterns", "D-9000 uses the Conducting Performer's library in samples/DrumkitLib. If you change a pattern here, D-9000 gets its own copy and the Performer's stays as it is.");
+    else if (DrumLib.writeLibrary(c.lib.patterns).length > Card.LIB_MAX) add("bad", "Patterns", "The library is over 64 KB, and D-9000 won't read it. Delete some patterns.");
+    if (turn !== checking) return;
+    var bad = out.filter(function (x) { return x.level === "bad"; }).length;
+    issues = out;
+    $("checkCount").hidden = !bad; $("checkCount").textContent = bad;
+    $("checkHead").textContent = bad ? plural(bad, "problem") + " to look at" : "Ready for the module";
+    if (!bad) out.unshift({ level: "good", about: "Kits", text: "All sounds can be played, and every kit fits the memory." });
+    $("checks").replaceChildren.apply($("checks"), out.sort(function (x, y) { var o = ["bad", "note", "good"]; return o.indexOf(x.level) - o.indexOf(y.level); }).map(function (x) {
+      var li = el("li", x.level);
+      li.append(el("span", "kind", x.about), el("span", null, x.text));
+      return li;
+    }));
+    renderKits();
+  }
+
+  // ---------------------------------------------------------------- wiring
+
+  function wire() {
+    if (!canWrite) {
+      $("open").textContent = "Open the D-9000 folder…";
+      $("startHow").textContent = "Put the NT's SD card in your computer and choose the folder samples/D-9000 on it.";
+      $("startHelp").textContent = "This browser can't write to an SD card, so you get a zip to copy yourself. Chrome and Edge on a computer can save straight to it.";
+    }
+    $("open").addEventListener("click", open);
+    $("reopen").addEventListener("click", open);
+    $("fresh").addEventListener("click", function () { use(Card.empty("new"), "New"); });
+    $("openFolder").addEventListener("change", function () { openList(pathsOf(this)); this.value = ""; });
+    $("save").addEventListener("click", save);
+    $("undoAll").addEventListener("click", undoAll);
+    ["Kits", "Patterns", "Check"].forEach(function (n) { $("tab" + n).addEventListener("click", function () { show(n); }); });
+    $("kitNew").addEventListener("click", function () { addKit("New kit", []); $("kitName").focus(); $("kitName").select(); });
+    $("kitFolder").addEventListener("change", function () { addFolders(pathsOf(this)); this.value = ""; });
+    $("kitName").addEventListener("change", function () { rename(this.value); this.value = kit() ? kit().name : ""; });
+    $("kitName").addEventListener("keydown", function (e) { if (e.key === "Enter") this.blur(); });
+    $("pickMany").addEventListener("change", function () { addMany(kit(), Array.prototype.slice.call(this.files)); this.value = ""; });
+    $("kitCopy").addEventListener("click", function () {
+      addKit(kit().name + " copy", kit().files.map(function (f) { return { name: f.name, orig: null, blob: f.blob }; }));
+    });
+    $("kitDelete").addEventListener("click", async function () {
+      var k = kit();
+      if (k.files.length && !(await ask("Delete " + k.name + (k.orig ? "? It's deleted from the SD card when you save." : "?"), "Delete"))) return;
+      card.kits.splice(card.kits.indexOf(k), 1);
+      if (k.orig !== null) card.removed.push(k);
+      sel = Math.min(sel, card.kits.length - 1);
+      say("kitNote", ""); stopSound();
+      changed(); renderKit();
+    });
+    document.addEventListener("dragover", function (e) { e.preventDefault(); if (card && page === "Kits") $("kitEditor").classList.add("over"); });
+    document.addEventListener("dragleave", function (e) { if (!e.relatedTarget) $("kitEditor").classList.remove("over"); });
+    document.addEventListener("drop", async function (e) {
+      e.preventDefault();
+      $("kitEditor").classList.remove("over");
+      if (!card) { say("startStatus", "Open your SD card first, or start without one.", "err"); return; }
+      var all = await filesFromDrop(e.dataTransfer), loose = all.filter(function (x) { return x.path.indexOf("/") < 0; }).map(function (x) { return x.file; });
+      if (page === "Patterns") { Patterns.importFiles(loose); return; }
+      show("Kits");
+      if (all.length > loose.length) await addFolders(all);
+      if (loose.length) await addMany(kit() || addKit("New kit", []), loose);
+    });
+    window.addEventListener("beforeunload", function (e) { if (card && Card.changes(card).any) { e.preventDefault(); e.returnValue = ""; } });
+  }
+  function pathsOf(input) { return Array.prototype.map.call(input.files, function (f) { return { path: f.webkitRelativePath || f.name, file: f }; }); }
+
+  document.addEventListener("DOMContentLoaded", wire);
+
+  return {
+    $: $, el: el, say: say, ask: ask, download: download, plural: plural, audio: audio, kitBuffers: kitBuffers,
+    card: function () { return card; }, kit: kit, page: function () { return page; }, changed: changed, openDir: openDir,
+  };
+})();
+</script>
+<script>
+/*
+ * The Patterns page: D-9000's pattern library (DRUMS.LIB) on an eight-lane step grid,
+ * played with a kit or the built-in drum machine. From the Performer Library Manager.
+ */
+"use strict";
+
+var Patterns = (function () {
+  var $ = App.$, el = App.el, VOICES = Kit.VOICES;
+  // the plug-in's level for a velocity at its default velocity depth: (velocity / 127)²
+  function level(velocity) { var v = velocity / 127; return v * v; }
+  var NORMAL = level(90), SLOTS = 16;
+  var sel = -1;
+
+  function lib() { return App.card().lib; }
+  function current() { return App.card() && sel >= 0 ? lib().patterns[sel] : null; }
+  function say(text, kind) { App.say("patStatus", text, kind); }
+  function dirty() { lib().dirty = true; App.changed(); }
+
+  function reset(keep) {
+    stop();
+    sel = lib().patterns.length ? Math.min(keep && sel >= 0 ? sel : 0, lib().patterns.length - 1) : -1;
+    undo = []; mark = null; say("");
+  }
+  function render() { renderList(); renderFields(); renderGrid(); renderKitChoice(); }
+
+  // ---------------------------------------------------------------- the list
+
+  function renderList() {
+    var list = $("patList"), style = null;
+    list.replaceChildren();
+    lib().patterns.forEach(function (p, i) {
+      if (p.style !== style) { style = p.style; list.append(el("li", "pstyle", style || "—")); }
+      var li = el("li", "pitem" + (i === sel ? " on" : "")), b = el("button");
+      b.type = "button";
+      b.append(el("span", "pno", ("00" + i).slice(-3)), el("span", "pname", p.name));
+      if (i < SLOTS) b.append(el("span", "mark-new", "P" + (i + 1)));
+      b.addEventListener("click", function () { select(i); });
+      li.append(b); list.append(li);
+    });
+    var on = list.querySelector(".pitem.on");
+    if (on && !$("pagePatterns").hidden) on.scrollIntoView({ block: "nearest" });
+  }
+  function select(i) { sel = i; mark = null; render(); if (playing) start(); }
+
+  function add(list, text) {
+    if (lib().state === "bad") lib().state = "none";
+    Array.prototype.push.apply(lib().patterns, list);
+    dirty();
+    select(lib().patterns.length - list.length);
+    say(text, "ok");
+  }
+  function move(by) {
+    var ps = lib().patterns, to = sel + by;
+    if (to < 0 || to >= ps.length) return;
+    ps.splice(to, 0, ps.splice(sel, 1)[0]);
+    sel = to; dirty(); renderList(); renderFields();
+  }
+  async function remove() {
+    if (!(await App.ask("Delete " + current().name + "?", "Delete"))) return;
+    if (lib().patterns.length === 1) { say("A library keeps at least one pattern.", "err"); return; }
+    lib().patterns.splice(sel, 1);
+    stop(); dirty(); select(Math.min(sel, lib().patterns.length - 1));
+  }
+
+  // ---------------------------------------------------------------- the fields
+
+  function renderFields() {
+    var p = current();
+    $("patNone").hidden = !!p; $("patBody").hidden = !p;
+    if (!p) return;
+    [["patName", p.name], ["patStyle", p.style], ["patBpm", p.bpm], ["patSwing", p.swing]].forEach(function (x) { if (document.activeElement !== $(x[0])) $(x[0]).value = x[1]; });
+    $("patBars").value = String(p.steps);
+    $("patUp").disabled = sel === 0; $("patDown").disabled = sel === lib().patterns.length - 1;
+  }
+  function number(id, lo, hi, or) {
+    $(id).addEventListener("change", function () {
+      var n = Math.max(lo, Math.min(hi, parseInt(this.value, 10) || or));
+      current()[id === "patBpm" ? "bpm" : "swing"] = n; this.value = n; dirty();
+    });
+  }
+
+  // ---------------------------------------------------------------- the grid
+
+  var paint = null, mark = null, marking = null, markMode = false, clip = null, undo = [];
+
+  function pushUndo(p) { undo.push({ p: p, lanes: JSON.parse(JSON.stringify(p.lanes)) }); if (undo.length > 100) undo.shift(); }
+  function undoEdit() {
+    var u = undo.pop(), i = u ? lib().patterns.indexOf(u.p) : -1;
+    if (!u) return;
+    if (i < 0) { undoEdit(); return; }
+    u.p.lanes = u.lanes; dirty();
+    if (i !== sel) select(i); else renderGrid();
+  }
+  function state(p, v, s) { var l = p.lanes[v]; return l.gates[s] ? (l.accents[s] ? "accent" : "on") : "off"; }
+  function setCell(p, v, s, mode) { p.lanes[v].gates[s] = mode !== "off"; p.lanes[v].accents[s] = mode === "accent"; }
+
+  function renderGrid() {
+    var grid = $("grid"), p = current();
+    grid.replaceChildren();
+    if (!p) return;
+    grid.style.setProperty("--steps", p.steps);
+    VOICES.forEach(function (v, vi) {
+      var row = el("div", "grow"), name = el("button", "gvoice", v);
+      row.setAttribute("role", "row");
+      name.type = "button"; name.title = "Hear the " + Kit.TITLES[v].toLowerCase();
+      name.addEventListener("click", function () { hear(v); });
+      row.append(name);
+      for (var s = 0; s < p.steps; s++) row.append(cell(p, v, vi, s));
+      grid.append(row);
+    });
+    showMark();
+  }
+  function cell(p, v, vi, s) {
+    var c = el("button", "gcell " + state(p, v, s) + (s % 4 === 0 ? " beat" : "") + (s % 16 === 0 && s ? " bar" : ""));
+    c.type = "button"; c.dataset.voice = v; c.dataset.step = s;
+    c.setAttribute("role", "gridcell"); c.tabIndex = s % 16 ? -1 : 0;
+    function label() { c.setAttribute("aria-label", v + " step " + (s + 1) + " " + state(p, v, s)); }
+    label();
+    function set(mode) { setCell(p, v, s, mode); c.className = c.className.replace(/\b(off|on|accent)\b/, mode); label(); }
+    function toggled(accent) { var st = state(p, v, s); return accent ? (st === "accent" ? "on" : "accent") : (st === "off" ? "on" : "off"); }
+    c.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      if (c.hasPointerCapture && c.hasPointerCapture(e.pointerId)) c.releasePointerCapture(e.pointerId);
+      if (markMode || e.altKey) { marking = { vi: vi, s: s }; mark = { p: p, v0: vi, v1: vi, s0: s, s1: s }; showMark(); return; }
+      pushUndo(p);
+      paint = { mode: toggled(e.shiftKey || e.button === 2), voice: v };
+      set(paint.mode); dirty(); renderMarkBar();
+    });
+    c.addEventListener("pointerenter", function () {
+      if (marking) { mark = { p: p, v0: Math.min(marking.vi, vi), v1: Math.max(marking.vi, vi), s0: Math.min(marking.s, s), s1: Math.max(marking.s, s) }; showMark(); }
+      else if (paint && paint.voice === v) set(paint.mode);
+    });
+    c.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    c.addEventListener("keydown", function (e) {
+      var go = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[e.key];
+      if (go) {
+        var t = $("grid").querySelector('[data-voice="' + VOICES[vi + go[0]] + '"][data-step="' + (s + go[1]) + '"]');
+        e.preventDefault(); if (t) t.focus();
+      } else if (e.key === "Enter") { e.preventDefault(); pushUndo(p); set(toggled(e.shiftKey)); dirty(); renderMarkBar(); }
+    });
+    return c;
+  }
+
+  // ---------------------------------------------------------------- the mark: copy, cut, paste, clear
+
+  function marked() { return mark && mark.p === current() ? mark : null; }
+  function showMark() {
+    var m = marked();
+    $("grid").querySelectorAll(".gcell").forEach(function (c) {
+      var vi = VOICES.indexOf(c.dataset.voice), s = +c.dataset.step;
+      c.classList.toggle("mark", !!m && vi >= m.v0 && vi <= m.v1 && s >= m.s0 && s <= m.s1);
+    });
+    renderMarkBar();
+  }
+  function renderMarkBar() {
+    var m = marked();
+    $("markMode").setAttribute("aria-pressed", markMode); $("markMode").classList.toggle("on", markMode);
+    $("markCopy").disabled = $("markCut").disabled = $("markDel").disabled = !m;
+    $("markPaste").disabled = !clip; $("markUndo").disabled = !undo.length;
+    $("markInfo").textContent = m ? (m.v1 - m.v0 + 1) + " × " + (m.s1 - m.s0 + 1) + " steps marked" : clip ? clip.length + " × " + clip[0].length + " steps copied" : "";
+  }
+  function copy() {
+    var m = marked();
+    if (!m) return;
+    clip = VOICES.slice(m.v0, m.v1 + 1).map(function (v) { var r = []; for (var s = m.s0; s <= m.s1; s++) r.push(state(m.p, v, s)); return r; });
+    renderMarkBar();
+  }
+  function clear() {
+    var m = marked();
+    if (!m) return;
+    pushUndo(m.p);
+    for (var vi = m.v0; vi <= m.v1; vi++) for (var s = m.s0; s <= m.s1; s++) setCell(m.p, VOICES[vi], s, "off");
+    dirty(); renderGrid();
+  }
+  function paste() {
+    var p = current(), m = marked(), v0 = m ? m.v0 : 0, s0 = m ? m.s0 : 0;
+    if (!p || !clip) return;
+    pushUndo(p);
+    clip.forEach(function (r, i) { r.forEach(function (st, k) { if (v0 + i < VOICES.length && s0 + k < p.steps) setCell(p, VOICES[v0 + i], s0 + k, st); }); });
+    mark = { p: p, v0: v0, v1: Math.min(VOICES.length, v0 + clip.length) - 1, s0: s0, s1: Math.min(p.steps, s0 + clip[0].length) - 1 };
+    dirty(); renderGrid();
+  }
+
+  // ---------------------------------------------------------------- playing
+
+  var source = "kit:", playing = false, timer = null, sounds = null, out = null, next = 0, t0 = 0, hats = {}, shown = [], turn = 0;
+
+  function renderKitChoice() {
+    var box = $("kitSource"), kits = App.card().kits;
+    box.replaceChildren();
+    function opt(value, text) { var o = el("option", null, text); o.value = value; box.append(o); }
+    kits.forEach(function (k) { opt("kit:" + k.name, k.name); });
+    opt("synth", "Built-in drum sounds");
+    if (!kits.some(function (k) { return "kit:" + k.name === source; }) && source !== "synth") source = App.kit() ? "kit:" + App.kit().name : "synth";
+    box.value = source;
+  }
+  async function load() {
+    renderKitChoice();
+    var k = App.card().kits.filter(function (x) { return "kit:" + x.name === source; })[0];
+    return k ? App.kitBuffers(k) : null;
+  }
+  function hit(v, t, gain) {
+    var ctx = App.audio();
+    if (!out) { out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination); }
+    if (!sounds) { PDSynth.drum(ctx, out, t, v, Math.min(1, gain * 1.25)); return; }
+    if (!sounds[v]) return;
+    var src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = sounds[v]; g.gain.value = gain; src.connect(g); g.connect(out);
+    // the two hi-hats cut each other, as on the module
+    var other = { CHH: "OHH", OHH: "CHH" }[v];
+    if (other && hats[other]) { hats[other].g.gain.setTargetAtTime(0, t, 0.004); try { hats[other].src.stop(t + 0.03); } catch (e) {} hats[other] = null; }
+    src.start(t);
+    if (other) hats[v] = { src: src, g: g };
+  }
+  function schedule() {
+    var p = current(), now = App.audio().currentTime;
+    if (!p) { stop(); return; }
+    while (true) {
+      var s = next % p.steps, t = t0 + DrumLib.stepTime(s, p.bpm, p.swing);
+      if (t > now + 0.12) break;
+      VOICES.forEach(function (v) { if (p.lanes[v].gates[s]) hit(v, Math.max(t, now), p.lanes[v].accents[s] ? 1 : NORMAL); });
+      shown.push({ t: t, s: s });
+      if (s === p.steps - 1) t0 += p.steps * 60 / p.bpm / 4;
+      next = (s + 1) % p.steps;
+    }
+    while (shown.length && shown[0].t <= now) head(shown.shift().s);
+  }
+  function head(step) {
+    $("grid").querySelectorAll(".gcell.now").forEach(function (c) { c.classList.remove("now"); });
+    if (step >= 0) $("grid").querySelectorAll('.gcell[data-step="' + step + '"]').forEach(function (c) { c.classList.add("now"); });
+  }
+  async function start() {
+    if (!current()) return;
+    var mine = ++turn;
+    App.audio();
+    var s = await load();
+    if (mine !== turn) return;
+    sounds = s; playing = true; next = 0; shown = []; hats = {}; t0 = App.audio().currentTime + 0.05;
+    clearInterval(timer); timer = setInterval(schedule, 25);
+    $("play").textContent = "■ Stop"; $("play").setAttribute("aria-pressed", "true");
+  }
+  function stop() {
+    turn++; playing = false; clearInterval(timer); shown = []; head(-1);
+    $("play").textContent = "▶ Play"; $("play").setAttribute("aria-pressed", "false");
+  }
+  async function hear(v) {
+    App.audio();
+    if (!playing) sounds = await load();
+    if (sounds && !sounds[v]) { say("This kit has no " + Kit.TITLES[v].toLowerCase() + ".", "err"); return; }
+    hit(v, App.audio().currentTime + 0.01, 1);
+  }
+
+  // ---------------------------------------------------------------- import and export
+
+  async function choose(patterns, from) {
+    var box = el("div", "picklist"), all = el("input"), checks = patterns.map(function (p, i) {
+      var l = el("label"), c = el("input"); c.type = "checkbox"; c.checked = true;
+      l.append(c, document.createTextNode(("00" + i).slice(-3) + "  " + p.name + " (" + p.style + ")")); box.append(l);
+      return c;
+    });
+    all.type = "checkbox"; all.checked = true;
+    all.addEventListener("change", function () { checks.forEach(function (c) { c.checked = all.checked; }); });
+    var l = el("label"); l.style.display = "flex"; l.style.gap = "8px"; l.append(all, document.createTextNode("All " + patterns.length));
+    if (!(await App.ask([el("h3", null, "Add patterns from " + from), l, box], "Add"))) return [];
+    return patterns.filter(function (p, i) { return checks[i].checked; });
+  }
+  async function importFiles(files) {
+    var got = [], notes = [];
+    for (var f of files) {
+      try {
+        var b = new Uint8Array(await f.arrayBuffer());
+        if (/\.lib$/i.test(f.name)) got = got.concat(await choose(DrumLib.readLibrary(b).patterns, f.name));
+        else if (/\.midi?$/i.test(f.name)) {
+          var r = DrumLib.importMidi(b, { name: f.name.replace(/\.midi?$/i, "").slice(0, 28), style: "Imported" });
+          got = got.concat(r.patterns);
+          if (r.ignored) notes.push(App.plural(r.ignored, "note") + " in " + f.name + " had no drum and were left out.");
+        } else notes.push(f.name + " isn't a MIDI file or a DRUMS.LIB.");
+      } catch (e) { notes.push(f.name + ": " + (e instanceof RangeError ? "the file is damaged." : e.message)); }
+    }
+    if (got.length) add(got, App.plural(got.length, "pattern") + " added at the end. " + notes.join(" "));
+    else say(notes.join(" "), notes.length ? "err" : "");
+  }
+
+  // ---------------------------------------------------------------- wiring
+
+  document.addEventListener("DOMContentLoaded", function () {
+    $("patNew").addEventListener("click", function () {
+      var last = lib().patterns[lib().patterns.length - 1];
+      add([DrumLib.emptyPattern("Pattern " + (lib().patterns.length + 1), last ? last.style : "User")], "Added at the end.");
+    });
+    $("patDup").addEventListener("click", function () {
+      var c = DrumLib.clonePattern(current()); c.name = (c.name + " copy").slice(0, 31);
+      lib().patterns.splice(sel + 1, 0, c); dirty(); select(sel + 1);
+    });
+    $("patDel").addEventListener("click", remove);
+    $("patUp").addEventListener("click", function () { move(-1); });
+    $("patDown").addEventListener("click", function () { move(1); });
+    $("patImport").addEventListener("change", function () { importFiles(Array.prototype.slice.call(this.files)); this.value = ""; });
+    $("patMidi").addEventListener("click", function () {
+      App.download(new Blob([DrumLib.exportMidi(current(), { layout: "gm" })], { type: "audio/midi" }), (Kit.cleanName(current().name) || "pattern") + ".mid");
+      say("Exported with General MIDI drum notes on channel 10.", "ok");
+    });
+    $("patName").addEventListener("input", function () { current().name = this.value; dirty(); renderList(); });
+    $("patStyle").addEventListener("input", function () { current().style = this.value; dirty(); renderList(); });
+    $("patBars").addEventListener("change", function () { current().steps = parseInt(this.value, 10); dirty(); renderGrid(); if (playing) start(); });
+    number("patBpm", 40, 255, 120); number("patSwing", 50, 75, 50);
+    $("play").addEventListener("click", function () { if (playing) stop(); else start(); });
+    $("kitSource").addEventListener("change", function () { source = this.value; if (playing) start(); });
+    $("markMode").addEventListener("click", function () { markMode = !markMode; renderMarkBar(); });
+    $("markCopy").addEventListener("click", copy);
+    $("markCut").addEventListener("click", function () { copy(); clear(); });
+    $("markPaste").addEventListener("click", paste);
+    $("markDel").addEventListener("click", clear);
+    $("markUndo").addEventListener("click", undoEdit);
+    document.addEventListener("pointerup", function () { paint = null; marking = null; });
+    document.addEventListener("keydown", function (e) {
+      if (!App.card() || App.page() !== "Patterns" || $("dialog").open || e.target.closest("input, select")) return;
+      var key = e.key.toLowerCase(), cmd = e.metaKey || e.ctrlKey, did = true;
+      if (e.code === "Space" && (!e.target.closest("button") || e.target.closest(".gcell"))) { if (playing) stop(); else start(); }
+      else if (cmd && key === "z") undoEdit();
+      else if (cmd && key === "c" && marked()) copy();
+      else if (cmd && key === "x" && marked()) { copy(); clear(); }
+      else if (cmd && key === "v" && clip) paste();
+      else if ((key === "delete" || key === "backspace") && marked()) clear();
+      else if (key === "escape" && marked()) { mark = null; showMark(); }
+      else did = false;
+      if (did) e.preventDefault();
+    });
+  });
+
+  return { reset: reset, render: render, stop: stop, importFiles: importFiles };
+})();
+</script>
+</body>
+</html>
