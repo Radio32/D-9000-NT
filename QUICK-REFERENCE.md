@@ -148,7 +148,7 @@ numbered N (`NNN-…`). On by default; Program change on the MIDI bank.
 Plays drum patterns: 64 **pattern slots** of D-9000's own, and a **chain** that plays them in an
 order, for so many bars each, like the Conducting Performer's DRUM CHAIN. The slots are filled
 from a `DRUMS.LIB` file (the Conducting Performer's pattern library, made and edited with the
-[Library Manager](https://radio32.github.io/Performer-Library-manager/)) at
+[D-9000 Manager](https://radio32.github.io/Performer-Drums-NT/)) at
 **`/samples/D-9000/DRUMS.LIB`** on the NT's SD card. If there's none, D-9000 uses the
 Conducting Performer's own, `/samples/DrumkitLib/DRUMS.LIB`, so the two can share one. It needs
 disting NT firmware 1.20 or later (beta when written), for its filesystem API.
@@ -162,7 +162,7 @@ plays when the playing one ends), Tempo (`PATTERN`: the pattern's own BPM, or 40
 
 **PATTERNS** (what's in the 64 slots): 16 slots at a time (1–16, 17–32, 33–48, 49–64, following the
 selected one), each with its library number under it (numbered from 000, as on the Performer and in
-the Library Manager).
+the D-9000 Manager).
 - **Encoder L** selects a slot, and cues it: it plays when the playing pattern ends.
 - **Pot L, LIBRARY:** the slot's library pattern; turn to put another in (while it plays, from the
   next bar). **Pot C, STYLE:** jumps to the first pattern of each style in the library.
@@ -221,7 +221,7 @@ line shows the tempo (or MIDI CLK) and what's playing (`> P3`, `> 2/5` in the ch
   Raise **Drum memory MB** (2 MB is about 22 seconds in mono) when you add D-9000.
 - Velocity layers and round robins (`_V1`, `_RR1`) aren't played yet: only the first file
   per voice, alphabetically.
-- The [Library Manager](https://radio32.github.io/Performer-Library-manager/) makes kit folders
+- The [D-9000 Manager](https://radio32.github.io/Performer-Drums-NT/) makes kit folders
   from your own sounds.
 - Any voice can have its own sound: push encoder R on the slot for the list. The drum's own sounds
   come first: those with its name in the file name, or in a folder named after it (`Kicks`).
