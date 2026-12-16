@@ -1,6 +1,6 @@
 # D-9000: quick reference
 
-Version 0.9.0-beta.2. A drum machine with a pattern player, an 8-voice sampler and an FX chain in
+Version 0.9.0-beta.3. A drum machine with a pattern player, an 8-voice sampler and an FX chain in
 one disting NT algorithm.
 
 > **BETA, for invited testers only. Please don't share it yet.** Tell us what you find on the
@@ -8,8 +8,10 @@ one disting NT algorithm.
 
 ## Getting started
 
-1. Copy `D9000.o` to `programs/plug-ins/` on the NT's card, and kit folders (e.g.
-   `001-Zippy/`) into `samples/`.
+1. Copy `D9000.o` to `programs/plug-ins/` on the NT's SD card, and the `D-9000` folder (kits
+   such as `606Kit/`, and `DRUMS.LIB`) into `samples/`. The release zip has both, laid out
+   like the SD card; its `READ ME FIRST.txt` says how to copy them without replacing your own
+   `samples` folder.
 2. Add **D-9000 BETA** to a preset (a splash shows the version for a moment; any control clears
    it). If the NT shows one parameter at a time, press
    **button 2** to switch to the plug-in's own screen.
@@ -48,17 +50,18 @@ for something else, set the voice's Trigger input to none, or Input to MIDI (MID
 |---|---|
 | **Encoder L** turn | Selects. On DRUMS: KIT, PATTERN, MASTER, then the drum slots. On SAMPLER: MASTER, then S1–S8. In the FX: FX MASTER, then the stages |
 | **Encoder R** turn | Next or previous bank (the tabs on the right). On **KIT**: changes the kit |
+| **Encoder R** push | Goes into what's selected: the **sounds** for a drum or sampler slot, the **kits** on KIT, the pages on PATTERN |
 | **Encoder L** push | Next bank, round and round. On the **PLAY** tab: play and stop the pattern |
 | **Pots L, C, R** | The bank's first three settings, named above each pot |
 | **Shift + pots** | The bank's other three (names marked `^`) |
 | **Pot push** | Resets that setting |
 | **Shift + encoder L** turn | Switches page: DRUMS ↔ SAMPLER |
-| **Shift + encoder L** push | Opens the list: sounds for a slot, kits on KIT or DRUMS MASTER |
+| **Shift + encoder L** push | Opens the same lists, and the kits from DRUMS MASTER |
 | **PLAY** | The button under Shift (button 3): play / stop the pattern player, on any page. Shift + PLAY: REC (to come) |
 | **Shift** | Button 4. Hold it, or **double-tap to lock** it (`SHIFT LOCK` on screen); the next press unlocks. Shift + turn twice in a row doesn't lock it |
 
-**In a list:** turn browses (each sound plays as you go), push loads, Shift + push cancels,
-Shift + turn jumps 10 (a folder on the sampler).
+**In a list**, use either encoder: turn browses (each sound plays as you go), push loads,
+Shift + push cancels, Shift + turn jumps 10 (a folder on the sampler).
 
 **The FX** live on DRUMS MASTER's **FX** tab (MAIN · COMP · FX · MIDI). Turn encoder R onto it
 and the drum slots become DRIVE, REVERB, DELAY, TAPE: encoder L picks one, encoder R its banks.
@@ -134,7 +137,9 @@ voices): without accent a hit plays at Velocity (default 90); at or above the Ac
 (default 0.5 V) it plays at 127. CV velocity set to Gate V uses the gate's voltage instead
 (5 V = 127).
 
-**Program change** N selects kit `NNN-…` (on by default; Program change on the MIDI bank).
+**Program change** N selects kit N of D-9000's own, in `samples/D-9000/`: program 1 (sent as 0)
+is the first, as KIT shows them (`KIT 3 OF 5`). Without kits of its own, it selects the kit
+numbered N (`NNN-…`). On by default; Program change on the MIDI bank.
 
 **Sampler:** see below.
 
@@ -144,8 +149,9 @@ Plays drum patterns: 64 **pattern slots** of D-9000's own, and a **chain** that 
 order, for so many bars each, like the Conducting Performer's DRUM CHAIN. The slots are filled
 from a `DRUMS.LIB` file (the Conducting Performer's pattern library, made and edited with the
 [Library Manager](https://radio32.github.io/Performer-Library-manager/)) at
-**`/samples/DrumkitLib/DRUMS.LIB`** on the NT's card. It needs disting NT firmware 1.20 or later
-(beta when written), for its filesystem API.
+**`/samples/D-9000/DRUMS.LIB`** on the NT's SD card. If there's none, D-9000 uses the
+Conducting Performer's own, `/samples/DrumkitLib/DRUMS.LIB`, so the two can share one. It needs
+disting NT firmware 1.20 or later (beta when written), for its filesystem API.
 
 **PATTERN** on DRUMS, the second stop of encoder L (KIT, PATTERN, MASTER, the drums): "PATTERN"
 on the left, what plays above it, and two tabs on the right, **PATTERNS** and **CHAIN**, picked with
@@ -189,22 +195,38 @@ line shows the tempo (or MIDI CLK) and what's playing (`> P3`, `> 2/5` in the ch
   bank). Only the drum voices the algorithm has (Drum voices) play.
 - **Presets** keep the 64 slots and the chain (up to 64 entries) in full: they don't need the library to play.
 - **The first time** a library is found, it fills P1–P16 with its first 16 patterns; P17–P64 start empty.
-- **The file** is read when the card is found and when you go into the PLAY section. Version 6
+- **The file** is read when the SD card is found and when you go into the PLAY section. Version 6
   only, up to 64 KB (about 400 patterns). The NT only reads it, never writes.
 - **If it isn't there**, PATTERN says so: `NOT FOUND`, `ISN'T VERSION 6`, `IS OVER 64 KB`,
   `HAS NO PATTERNS` or `IS DAMAGED`.
 
 ## Kits
 
-- A kit is a folder `NNN-Name` in `samples/` (nested folders are fine), e.g. `012-Sampling`.
+- A kit is a folder in `samples/D-9000/`, named as you like, e.g. `606Kit`. Its place in the
+  list (alphabetical, as the NT lists folders) is its number: KIT shows `KIT 1 OF 5`, and
+  program 1 picks it. D-9000 starts on the first one, and shows kits without the folder
+  (`606Kit`, not `D-9000/606Kit`).
+- With kits in `samples/D-9000/`, KIT shows only those. Presets whose kits are elsewhere still open
+  with them (KIT says `NOT IN SAMPLES/D-9000`). To have an older kit on KIT, copy its folder
+  there, and leave the original for the presets that use it.
+- Without any there, every folder in `samples/` is a kit (nested ones too). They're numbered by name,
+  `NNN-Name` (e.g. `012-Sampling`), and program N picks kit `NNN` only when there are no kits in
+  `samples/D-9000/`.
 - Files go to voices by name: `KICK`/`BD`/`KIK`, `SNARE`/`SD`/`SNR`, `CLAP`/`CP`/`CLP`,
-  `HH`/`CH`/`CHH`, `OH`/`OHH`, `TOM`/`RIM`/`P1`, `COW`/`SHAKER`/`P2`, `CRASH`/`RIDE`/`CYM`. Other
-  files fill the free voices in alphabetical order.
+  `HH`/`CH`/`CHH`, `OH`/`OHH`, `TOM`/`RIM`/`P1`, `COW`/`SHAKER`/`P2`, `CRASH`/`RIDE`/`CYM`. The name
+  can be anywhere (`808 Kick`, `Closed Hat`, `Hand Clap`); a hat that says `open` is the open one.
+  Other files fill the free voices in alphabetical order.
+- **`CAN'T READ`** on KIT or a drum: the file is damaged, empty or in a format the NT can't play.
+- **`CUT SHORT`:** the kit's long sounds don't fit the memory, and share what the short ones leave.
+  Raise **Drum memory MB** (2 MB is about 22 seconds in mono) when you add D-9000.
 - Velocity layers and round robins (`_V1`, `_RR1`) aren't played yet: only the first file
   per voice, alphabetically.
 - The [Library Manager](https://radio32.github.io/Performer-Library-manager/) makes kit folders
   from your own sounds.
-- Any voice can have its own sound: Shift + push on the slot opens the list.
+- Any voice can have its own sound: push encoder R on the slot for the list. The drum's own sounds
+  come first: those with its name in the file name, or in a folder named after it (`Kicks`).
+  After them, as `OTHER SOUNDS`, come those whose names say no drum (`808-sub`, `Conga`); turn
+  left from the first sound to reach the end of them.
 
 ## The sampler
 
@@ -212,7 +234,7 @@ Eight voices (S1–S8) of musical sounds from the SD card, played from MIDI on *
 **outputs 5+6**.
 
 **It can:**
-- **Play any WAV file on the card:** Shift + push on a slot lists every file (Shift + turn jumps
+- **Play any WAV file on the SD card:** push encoder R on a slot to list every file (Shift + turn jumps
   a folder, each sound plays as you browse, push loads it). Mono or stereo, any sample rate.
 - **Play chromatically:** each voice answers the notes between **Low** and **High**,
   transposed from **Root**, plus **Pitch** (±24 semitones). A sound with a note in its name
@@ -253,7 +275,7 @@ parameter, page by page. Everything here can be mapped to CV, MIDI or I2C in the
 | FX delay | Delay source (Drive), input (100 %), mix (100 %), time (375 ms), feedback (35 %), stereo (mono), sync (Free), division (1/8.), offset (0 ms), tone (60 %), wobble (20 %), dirt (0 %) |
 | FX tape & out | Tape comp (0 %), comp speed (50 %), drive (0 %), colour (15 ips), wow (0 %), mix (100 %), FX in L (input 11), FX in R (none: mono on L; input 12 is the clock), FX input level (0 dB), FX level (0 dB), FX out L (output 1), FX out R (output 2) |
 
-**On the screen only** (saved in presets, not parameters, so they can't be mapped): the 16
+**On the screen only** (saved in presets, not parameters, so they can't be mapped): the 64
 pattern slots and the chain; each slot's
 sound, the sampler voices' Root, Low and High, Knee and Auto make-up (COMP bank), Accent threshold
 and Program change (MIDI bank). The NT takes about 240 parameters per algorithm; this one uses 231.
@@ -270,6 +292,6 @@ With the defaults the algorithm needs about 5.3 MB of DRAM.
 
 ## Presets
 
-Presets save the kit and every chosen sound by name, so adding folders to the card changes
+Presets save the kit and every chosen sound by name, so adding folders to the SD card changes
 nothing. Every setting is saved by name too, so presets from earlier versions load. With the
 NT's Settings → "Load last preset" on, the last preset's kit comes back at power-on.
