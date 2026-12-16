@@ -7,20 +7,20 @@ A drum machine with a pattern player, an 8-voice sampler and an effects chain in
 the [Expert Sleepers disting NT](https://www.expert-sleepers.co.uk/distingNT.html), with its own
 screen: select with the encoders, play with the pots.
 
-**[Download the beta (0.9.0-beta.2)](../../releases/tag/v0.9.0-beta.2)** ·
+**[Download the beta (0.9.0-beta.3)](../../releases/tag/v0.9.0-beta.3)** ·
 **[Quick reference](QUICK-REFERENCE.md)** · [All releases](../../releases)
 
 ## What it does
 
 - **Drums:** eight voices (BD, SNR, CHH, OHH, CLP, P1, P2, CYM) from kit folders on the NT's
-  card, each with Pitch, Decay, Tilt EQ, Drive, Pan, Level, choke groups and an FX send. A
+  SD card, each with Pitch, Decay, Tilt EQ, Drive, Pan, Level, choke groups and an FX send. A
   dbx 160X-style compressor and shelving EQ on the mix. Switch kits from the screen or by MIDI
   program change.
 - **Patterns:** 64 pattern slots filled from a pattern library (`DRUMS.LIB`, edited with the
   [Library Manager](https://radio32.github.io/Performer-Library-manager/)), and a chain that plays
   them as a song. Runs from a clock on input 12, MIDI clock, or its own tempo; a PLAY button
   starts and stops it.
-- **Sampler:** eight voices of any WAV file on the card, played chromatically from a root note,
+- **Sampler:** eight voices of any WAV file on the SD card, played chromatically from a root note,
   with key ranges for splits and layers, one shot or with an attack/release envelope.
 - **FX:** a drive with four curves, a Dattorro plate reverb, a stereo delay that can follow MIDI
   clock, and a tape stage with wow, glue compression and saturation.
@@ -38,10 +38,12 @@ Performer sequencer firmware, whose drum tracks match its voices, notes, kits an
 
 1. **Firmware:** the pattern player needs disting NT firmware **1.20** (a beta when this was
    written). On older firmware the plug-in won't load.
-2. Download `D9000.o` from the [beta release](../../releases/tag/v0.9.0-beta.2) and copy it to
-   `programs/plug-ins/` on the disting NT's SD card.
-3. Copy kit folders into `samples/`, and a pattern library to `samples/DrumkitLib/DRUMS.LIB` (see
-   below).
+2. Download `D-9000-0.9.0-beta.3.zip` from the [beta release](../../releases/tag/v0.9.0-beta.3) and
+   unzip it. It's laid out like the disting NT's SD card, and has the plug-in, six kits and 16
+   patterns.
+3. Copy `D9000.o` into the SD card's `programs/plug-ins/`, and the `D-9000` folder into its
+   `samples/`. Copy those two, not the zip's whole `programs` and `samples` folders: on a Mac,
+   "Replace" would delete what's in yours. `READ ME FIRST.txt` in the zip has the details.
 4. Power the NT on, and add **D-9000 BETA** from the algorithm menu. A splash shows the version;
    any control clears it. If the NT shows one parameter at a time, button 2 switches to the
    plug-in's own screen.
@@ -50,12 +52,16 @@ The [quick reference](QUICK-REFERENCE.md) has every control, page and parameter.
 
 ## Kits and patterns
 
-Kits are not included. A kit is a folder named `NNN-Name` (for example `012-Sampling`) in
-`samples/`, with up to eight WAV files. Files are given to voices by name: `KICK` or `BD`,
-`SNARE` or `SD`, `CLAP` or `CP`, `HH` or `CH`, `OH`, `TOM` or `RIM`, `COW` or `SHAKER`, `CRASH` or
-`RIDE`. Other files fill the free voices in alphabetical order.
+D-9000 has its own folder on the SD card, `samples/D-9000/`, for kits and patterns. The zip has
+six free kits for it (606, 707, DMX, Linn, Naive and Synth).
 
-Patterns come from a `DRUMS.LIB` file at `samples/DrumkitLib/DRUMS.LIB`. The
+To add your own, put a folder with up to eight WAV files in `samples/D-9000/`, named as you like.
+Files are given to voices by name: `KICK` or `BD`, `SNARE` or `SD`, `CLAP` or `CP`, `HH` or `CH`,
+`OH`, `TOM` or `RIM`, `COW` or `SHAKER`, `CRASH` or `RIDE`, anywhere in the file name (`808 Kick`).
+Other files fill the free voices in alphabetical order.
+
+Patterns come from `samples/D-9000/DRUMS.LIB`; the one in the zip has 16. Without it, D-9000 uses
+the Conducting Performer's library, `samples/DrumkitLib/DRUMS.LIB`. The
 [Library Manager](https://radio32.github.io/Performer-Library-manager/) makes kit folders from your
 own sounds and edits the pattern library, in the browser.
 
