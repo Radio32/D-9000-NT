@@ -171,6 +171,16 @@ main { display: grid; gap: 18px; min-width: 0; }
 .start p:empty { display: none; }
 html { background: var(--bg); min-height: 100%; }
 body { background-repeat: no-repeat; min-height: 100vh; }
+.where { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 20px 44px; align-items: start; }
+@media (max-width: 760px) { .where { grid-template-columns: minmax(0, 1fr); } }
+.where ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 64ch; }
+.where ol[hidden] { display: none; }
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree { font: 14px/1.9 var(--font-mono); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 10px 16px 12px; }
+.tree ul { margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--line); }
+.tree i { font: 13px var(--font-body); color: var(--muted); margin-left: 6px; }
+.pickme { background: var(--accent); color: var(--bg); border-radius: 3px; padding: 2px 8px; }
+.pickme::after { content: " \2190  choose this"; }
 .cardbar { position: sticky; top: 0; z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; align-items: center; }
 .cardbar .status { grid-column: 1 / -1; min-height: 0; }
@@ -232,13 +242,32 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
 
   <section class="start" id="start" aria-label="Open">
     <h2>Open your SD card</h2>
-    <p id="startHow">Put the NT's SD card in your computer and choose it. Nothing on it changes until you press Save.</p>
+    <div class="where">
+      <ol id="howWrite">
+        <li>Put the NT's SD card in your computer.</li>
+        <li>Press <b>Open SD card…</b> and choose <b>the SD card itself</b>, not a folder on it. In the window that opens, it's in the list on the left: under Locations on a Mac, under This PC on Windows.</li>
+        <li>If the browser asks whether this page may edit files, say yes. Nothing on the SD card changes until you press Save.</li>
+      </ol>
+      <ol id="howRead" hidden>
+        <li>Put the NT's SD card in your computer.</li>
+        <li>Press <b>Open the D-9000 folder…</b>, open the SD card, then <b>samples</b>, and choose the folder <b>D-9000</b>.</li>
+        <li>When you're done, you get a zip with the new D-9000 folder to copy back. This browser can't write to an SD card itself; Chrome and Edge on a computer can.</li>
+      </ol>
+      <ul class="tree" aria-label="What's on the SD card">
+        <li><span class="pickme" id="treeCard">Your SD card</span>
+          <ul>
+            <li>programs<ul><li>plug-ins<ul><li>D9000.o <i>the plug-in</i></li></ul></li></ul></li>
+            <li>samples<ul><li><span id="treeOwn">D-9000</span> <i>kits and patterns</i></li></ul></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
     <div class="btnrow">
       <button class="btn primary big" id="open" type="button">Open SD card…</button>
       <button class="btn" id="fresh" type="button">Start without one</button>
       <input id="openFolder" type="file" webkitdirectory multiple hidden>
     </div>
-    <p class="help" id="startHelp"></p>
+    <p class="help" id="startHelp">The SD card has the name you or the shop gave it, such as NO NAME or Untitled. If the browser won't open the SD card itself, choose the samples folder on it. No SD card at hand? Start without one and get a zip to copy later.</p>
     <p class="status" id="startStatus" role="status" aria-live="polite"></p>
   </section>
 
@@ -1329,7 +1358,7 @@ var Card = (function () {
     else {
       card.root = dir;
       card.samples = await child(dir, "samples");
-      if (!card.samples && !(await child(dir, "programs"))) throw new Error("That folder isn't a disting NT SD card: it has no samples or programs folder. Choose the SD card itself.");
+      if (!card.samples && !(await child(dir, "programs"))) throw new Error("You chose \u201c" + dir.name + "\u201d, and it has no samples or programs folder in it. Choose the NT's SD card itself, not a folder on it.");
     }
     if (card.samples) card.own = await child(card.samples, "D-9000");
     await read(card);
@@ -1370,7 +1399,7 @@ var Card = (function () {
       for (var i = 0; i < x.p.length - 1; i++) if (same(x.p[i], "D-9000")) return { p: x.p.slice(i + 1), file: x.file };
       return null;
     }).filter(Boolean);
-    if (!own.length) throw new Error("There's no D-9000 folder in there. Choose samples/D-9000 on the SD card.");
+    if (!own.length) throw new Error("That isn't the D-9000 folder. Open the SD card, then samples, and choose the folder D-9000.");
     var libFile = null;
     own.forEach(function (x) {
       if (x.p.some(function (s) { return s[0] === "."; })) return;
@@ -1624,7 +1653,7 @@ var App = (function () {
   }
   function fail(text) { say(card ? "status" : "startStatus", text, "err"); }
   async function openDir(dir) {
-    try { say(card ? "status" : "startStatus", "Reading…"); await use(await Card.openDirect(dir), dir.name); say("status", ""); }
+    try { say(card ? "status" : "startStatus", "Reading…"); await use(await Card.openDirect(dir), dir.name); say("status", card.own ? "" : "There's no D-9000 folder in samples yet. It's made when you save."); }
     catch (e) { fail(e.message); }
   }
 
@@ -2014,8 +2043,9 @@ var App = (function () {
   function wire() {
     if (!canWrite) {
       $("open").textContent = "Open the D-9000 folder…";
-      $("startHow").textContent = "Put the NT's SD card in your computer and choose the folder samples/D-9000 on it.";
-      $("startHelp").textContent = "This browser can't write to an SD card, so you get a zip to copy yourself. Chrome and Edge on a computer can save straight to it.";
+      $("howWrite").hidden = true; $("howRead").hidden = false;
+      $("treeCard").className = ""; $("treeOwn").className = "pickme";
+      $("startHelp").textContent = "No D-9000 folder yet? Start without one and get a zip to copy later.";
     }
     $("open").addEventListener("click", open);
     $("reopen").addEventListener("click", open);
