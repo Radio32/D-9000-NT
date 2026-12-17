@@ -1,10 +1,10 @@
 # D-9000 for the disting NT
 
-> **BETA. Please don't share it or link to it yet.** Found us on Discord? Tell us there what you
-> find, good or bad. Thank you for testing!
+**D-9000 is a drum machine built around kits and patterns.** It gets you away from the distraction
+of endless sample libraries, and back to the love of making music: pick a kit, pick a pattern, play.
 
-D-9000 turns the [Expert Sleepers disting NT](https://www.expert-sleepers.co.uk/distingNT.html)
-into a drum machine. It's one plug-in with four parts that work together:
+It's one plug-in for the [Expert Sleepers disting NT](https://www.expert-sleepers.co.uk/distingNT.html),
+with four parts that work together:
 
 - **Drums:** eight drum sounds from a kit of WAV files, played by MIDI, by gates or by patterns.
 - **Patterns:** 64 pattern slots, and a chain that plays them one after another as a song.
@@ -13,11 +13,14 @@ into a drum machine. It's one plug-in with four parts that work together:
 
 It has its own screen: the encoders choose what you work on, the three pots change it.
 
+> **This is a beta, and its first time out in public.** So far it has only been played on our own
+> module, so you may meet a rough edge or two. Tell us on Discord what you find, good or bad.
+
 ![The DRUMS page while a pattern plays, with the bass drum selected](docs/img/drums.png)
 
-**[Download beta 4 (zip)](../../releases/download/v0.9.0-beta.4/D-9000-0.9.0-beta.4.zip)** ·
+**[Download D-9000 (zip)](../../releases/download/v0.9.0-beta.4/D-9000-0.9.0-beta.4.zip)** ·
 **[D-9000 Manager](https://radio32.github.io/D-9000-NT/)** (make kits and patterns, and set up a controller, in your browser) ·
-**[Quick reference](QUICK-REFERENCE.md)** · [All releases](../../releases)
+**[Quick reference](QUICK-REFERENCE.md)**
 
 **On this page:** [Install](#install) · [Your first beat](#your-first-beat) ·
 [Finding your way](#finding-your-way) · [Kits](#kits) · [Patterns and songs](#patterns-and-songs) ·
@@ -230,7 +233,7 @@ most of these on your SD card.
 
 ## Telling us what you find
 
-Write in the Discord thread. It helps to know:
+Tell us on Discord. It helps to know:
 
 - the version (it shows when you add D-9000) and your NT's firmware
 - what you did, what you expected and what happened
