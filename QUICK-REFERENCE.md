@@ -1,6 +1,6 @@
 # D-9000: quick reference
 
-Version 0.9.0-beta.4. A drum machine with a pattern player, an 8-voice sampler and an FX chain in
+Version 0.9.0-beta.5. A drum machine with a pattern player, an 8-voice sampler and an FX chain in
 one disting NT algorithm.
 
 > **This is a beta.** Tell us on Discord what you find, good or bad.
