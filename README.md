@@ -22,7 +22,7 @@ It has its own screen: the encoders choose what you work on, the three pots chan
 
 ![The DRUMS page while a pattern plays, with the bass drum selected](docs/img/drums.png)
 
-**[Download D-9000 (zip)](../../releases/download/v0.9.0-beta.4/D-9000-0.9.0-beta.4.zip)** ·
+**[Download D-9000 (zip)](../../releases/download/v0.9.0-beta.5/D-9000-0.9.0-beta.5.zip)** ·
 **[D-9000 Manager](https://radio32.github.io/D-9000-NT/)** (make kits and patterns, and set up a controller, in your browser) ·
 **[Quick reference](QUICK-REFERENCE.md)**
 
@@ -36,7 +36,7 @@ It has its own screen: the encoders choose what you work on, the three pots chan
 You need a disting NT with firmware **1.20 or later** (a beta when this was written). On older
 firmware the plug-in won't load.
 
-1. Download the [zip](../../releases/download/v0.9.0-beta.4/D-9000-0.9.0-beta.4.zip) and unzip it.
+1. Download the [zip](../../releases/download/v0.9.0-beta.5/D-9000-0.9.0-beta.5.zip) and unzip it.
    It has the plug-in, six kits and 16 patterns.
 2. Turn the NT off and put its SD card in your computer.
 3. Copy two things onto the SD card:
