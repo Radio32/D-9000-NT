@@ -147,7 +147,7 @@ numbered N (`NNN-…`). On by default; Program change on the MIDI bank.
 Plays drum patterns: 64 **pattern slots** of D-9000's own, and a **chain** that plays them in an
 order, for so many bars each, like the Conducting Performer's DRUM CHAIN. The slots are filled
 from a `DRUMS.LIB` file (the Conducting Performer's pattern library, made and edited with the
-[D-9000 Manager](https://radio32.github.io/Performer-Drums-NT/)) at
+[D-9000 Manager](https://radio32.github.io/D-9000-NT/)) at
 **`/samples/D-9000/DRUMS.LIB`** on the NT's SD card. If there's none, D-9000 uses the
 Conducting Performer's own, `/samples/DrumkitLib/DRUMS.LIB`, so the two can share one. It needs
 disting NT firmware 1.20 or later (beta when written), for its filesystem API.
@@ -220,7 +220,7 @@ line shows the tempo (or MIDI CLK) and what's playing (`> P3`, `> 2/5` in the ch
   Raise **Drum memory MB** (2 MB is about 22 seconds in mono) when you add D-9000.
 - Velocity layers and round robins (`_V1`, `_RR1`) aren't played yet: only the first file
   per voice, alphabetically.
-- The [D-9000 Manager](https://radio32.github.io/Performer-Drums-NT/) makes kit folders
+- The [D-9000 Manager](https://radio32.github.io/D-9000-NT/) makes kit folders
   from your own sounds.
 - Any voice can have its own sound: push encoder R on the slot for the list. The drum's own sounds
   come first: those with its name in the file name, or in a folder named after it (`Kicks`).

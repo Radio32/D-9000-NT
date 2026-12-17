@@ -16,7 +16,7 @@ It has its own screen: the encoders choose what you work on, the three pots chan
 ![The DRUMS page while a pattern plays, with the bass drum selected](docs/img/drums.png)
 
 **[Download beta 3 (zip)](../../releases/download/v0.9.0-beta.3/D-9000-0.9.0-beta.3.zip)** ·
-**[D-9000 Manager](https://radio32.github.io/Performer-Drums-NT/)** (make kits and patterns in your browser) ·
+**[D-9000 Manager](https://radio32.github.io/D-9000-NT/)** (make kits and patterns in your browser) ·
 **[Quick reference](QUICK-REFERENCE.md)** · [All releases](../../releases)
 
 **On this page:** [Install](#install) · [Your first beat](#your-first-beat) ·
@@ -88,7 +88,7 @@ algorithm.
 A kit is a folder with up to eight WAV files, in `samples/D-9000` on the SD card. The zip has six to
 start with: 606, 707, DMX, Linn, Naive and Synth. They're free to use in your music.
 
-**Make your own in the [D-9000 Manager](https://radio32.github.io/Performer-Drums-NT/).** It opens
+**Make your own in the [D-9000 Manager](https://radio32.github.io/D-9000-NT/).** It opens
 your SD card in the browser (choose the SD card itself, not a folder on it) and shows the kits as the
 module will see them. Drop sounds on the eight
 drums, trim silence or normalise them if they need it, and press Save. It also tells you if a file won't
@@ -135,7 +135,7 @@ Go to **PATTERN** and choose a tab with encoder R:
 Push encoder R to go back.
 
 **Making patterns:** you can't edit the steps on the module yet. Use the Patterns page in the
-[D-9000 Manager](https://radio32.github.io/Performer-Drums-NT/), where you can also bring in MIDI files.
+[D-9000 Manager](https://radio32.github.io/D-9000-NT/), where you can also bring in MIDI files.
 Patterns already in a preset stay as they were: put the changed one in its slot again, or add a new
 D-9000.
 
@@ -198,7 +198,7 @@ These are only where things start: every input and output can be moved.
 | New kits don't show up | The NT looks for sounds when it starts, so turn it off and on |
 | A kit from `samples` is missing from KIT | When there are kits in `samples/D-9000`, KIT shows only those. Copy the folder there. Presets that use the old one still work |
 
-The **Check** page in the [D-9000 Manager](https://radio32.github.io/Performer-Drums-NT/) looks for
+The **Check** page in the [D-9000 Manager](https://radio32.github.io/D-9000-NT/) looks for
 most of these on your SD card.
 
 ## Telling us what you find
