@@ -62,7 +62,7 @@ for something else, set the voice's Trigger input to none, or Input to MIDI (MID
 **In a list**, use either encoder: turn browses (each sound plays as you go), push loads,
 Shift + push cancels, Shift + turn jumps 10 (a folder on the sampler).
 
-**The FX** live on DRUMS MASTER's **FX** tab (MAIN · COMP · FX · MIDI). Turn encoder R onto it
+**The FX** live on DRUMS MASTER's **FX** tab (MAIN · COMP · FX · MIDI · SYSTEM). Turn encoder R onto it
 and the drum slots become DRIVE, REVERB, DELAY, TAPE: encoder L picks one, encoder R its banks.
 To leave, go back to FX MASTER (encoder L left) and turn encoder R on to COMP or MIDI.
 
@@ -141,6 +141,29 @@ is the first, as KIT shows them (`KIT 3 OF 5`). Without kits of its own, it sele
 numbered N (`NNN-…`). On by default; Program change on the MIDI bank.
 
 **Sampler:** see below.
+
+## A MIDI controller
+
+The [D-9000 Manager](https://radio32.github.io/D-9000-NT/)'s **Controller** page gives the knobs,
+faders and buttons of a **Novation Launch Control XL 3** a job: levels, decay, FX, tempo, mutes, play,
+patterns, the chain, kits. It saves `CONTROL.MAP` in `samples/D-9000/`, and it works in every preset.
+
+> **Without a computer or a USB host box, a controller only works over MIDI TRS.** The NT isn't a
+> USB host, so a USB cable straight from the controller to the NT does nothing.
+
+1. Connect the XL 3's **MIDI Out** (5-pin) to the NT's **MIDI TRS input** (on the breakout panel that
+   came with it) with a 5-pin to TRS type A cable or adapter. Power the XL 3 by USB; a charger will do.
+2. On the XL 3 press **Mode**, then the last of the 16 buttons (**mode 16**), then Mode again.
+3. D-9000's **SYSTEM** tab (DRUMS MASTER, encoder R all the way right) shows the controller it has a
+   map for, and the last MIDI message that came in: the place to look if nothing happens.
+
+- **Knobs don't jump:** a setting moves from where it is, and meets the knob at the end of its travel.
+- **The top line** shows what you're turning and its value.
+- **Mutes:** a muted drum's name is struck through. They aren't kept in presets.
+- **The XL 3's own Play, Record, Page and Track buttons** send nothing over MIDI TRS, so Play is on the
+  first button of the bottom row. They, and the **lights,** need USB through a computer (its DAW mode); see the Controller page.
+- **Other controllers:** use the NT's own mapping (standard view, button 4, push encoder R to learn).
+  It's kept in the preset.
 
 ## The pattern player
 
