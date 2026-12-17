@@ -1,7 +1,11 @@
 # D-9000 for the disting NT
 
-**D-9000 is a drum machine built around kits and patterns.** It gets you away from the distraction
-of endless sample libraries, and back to the love of making music: pick a kit, pick a pattern, play.
+**A drum machine that tries to pull you out of boring sample libraries and into the fun again.**
+
+It's all about kits and patterns that are ready for you when you're in the groove. Load a kit and a
+pattern and just press play. And with the browser-based
+[D-9000 Manager](https://radio32.github.io/D-9000-NT/), you can edit the patterns or create your
+own, and you can build your own kits too.
 
 It's one plug-in for the [Expert Sleepers disting NT](https://www.expert-sleepers.co.uk/distingNT.html),
 with four parts that work together:
