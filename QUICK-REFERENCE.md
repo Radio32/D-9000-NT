@@ -3,8 +3,7 @@
 Version 0.9.0-beta.3. A drum machine with a pattern player, an 8-voice sampler and an FX chain in
 one disting NT algorithm.
 
-> **BETA, for invited testers only. Please don't share it yet.** Tell us what you find on the
-> Discord thread you were invited to.
+> **BETA. Please don't share it or link to it yet.** Tell us what you find in the Discord thread.
 
 ## Getting started
 

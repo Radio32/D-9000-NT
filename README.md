@@ -1,7 +1,7 @@
 # D-9000 for the disting NT
 
-> **BETA. Please don't share it or link to it yet.** You were invited
-> on Discord: tell us there what you find, good or bad. Thank you for testing!
+> **BETA. Please don't share it or link to it yet.** Found us on Discord? Tell us there what you
+> find, good or bad. Thank you for testing!
 
 D-9000 turns the [Expert Sleepers disting NT](https://www.expert-sleepers.co.uk/distingNT.html)
 into a drum machine. It's one plug-in with four parts that work together:
@@ -203,7 +203,7 @@ most of these on your SD card.
 
 ## Telling us what you find
 
-Write on the Discord thread you were invited to. It helps to know:
+Write in the Discord thread. It helps to know:
 
 - the version (it shows when you add D-9000) and your NT's firmware
 - what you did, what you expected and what happened
