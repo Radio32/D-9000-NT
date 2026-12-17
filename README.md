@@ -33,7 +33,7 @@ It has its own screen: the encoders choose what you work on, the three pots chan
 
 ## Install
 
-You need a disting NT with firmware **1.20 or later** (a beta when this was written). On older
+You need a disting NT with firmware **1.20 or later**. On older
 firmware the plug-in won't load.
 
 1. Download the [zip](../../releases/download/v0.9.0-beta.5/D-9000-0.9.0-beta.5.zip) and unzip it.

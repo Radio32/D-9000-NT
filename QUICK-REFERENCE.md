@@ -173,7 +173,7 @@ from a `DRUMS.LIB` file (the Conducting Performer's pattern library, made and ed
 [D-9000 Manager](https://radio32.github.io/D-9000-NT/)) at
 **`/samples/D-9000/DRUMS.LIB`** on the NT's SD card. If there's none, D-9000 uses the
 Conducting Performer's own, `/samples/DrumkitLib/DRUMS.LIB`, so the two can share one. It needs
-disting NT firmware 1.20 or later (beta when written), for its filesystem API.
+disting NT firmware 1.20 or later, for its filesystem API.
 
 **PATTERN** on DRUMS, the second stop of encoder L (KIT, PATTERN, MASTER, the drums): "PATTERN"
 on the left, what plays above it, and two tabs on the right, **PATTERNS** and **CHAIN**, picked with
