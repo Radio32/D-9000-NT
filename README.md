@@ -1,6 +1,6 @@
 # D-9000 for the disting NT
 
-> **BETA, for invited testers only. Please don't share it or link to it yet.** You were invited
+> **BETA. Please don't share it or link to it yet.** You were invited
 > on Discord: tell us there what you find, good or bad. Thank you for testing!
 
 D-9000 turns the [Expert Sleepers disting NT](https://www.expert-sleepers.co.uk/distingNT.html)
