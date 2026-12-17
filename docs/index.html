@@ -235,6 +235,44 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
 #dialogBody ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .picklist { max-height: 340px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; display: grid; gap: 4px; }
 .picklist label { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+
+/* --- the Controller page: the Launch Control XL 3 ---------------------- */
+:root { --cat-drums: #a3441f; --cat-patterns: #0e6b60; --cat-main: #7a5a1e; --cat-fx: #3a4f9a; --cat-sampler: #4f6f2a; --xl-body: #2a2e33; --xl-ink: #e8ebee; --xl-key: #3a4047; }
+/* on the panel, which is dark in both themes */
+.xl-panel { --cat-drums: #e8936a; --cat-patterns: #4fd6c3; --cat-main: #e0c07a; --cat-fx: #8fa8f2; --cat-sampler: #a3d17f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cat-drums: #e8936a; --cat-patterns: #4fd6c3; --cat-main: #e0c07a; --cat-fx: #8fa8f2; --cat-sampler: #a3d17f; --xl-body: #0c1316; --xl-key: #1f2c31; } }
+:root[data-theme="dark"] { --cat-drums: #e8936a; --cat-patterns: #4fd6c3; --cat-main: #e0c07a; --cat-fx: #8fa8f2; --cat-sampler: #a3d17f; --xl-body: #0c1316; --xl-key: #1f2c31; }
+[data-cat="drums"] { --cat: var(--cat-drums); } [data-cat="patterns"] { --cat: var(--cat-patterns); } [data-cat="main"] { --cat: var(--cat-main); }
+[data-cat="fx"] { --cat: var(--cat-fx); } [data-cat="sampler"] { --cat: var(--cat-sampler); }
+.ctl-none, .ctl-body { display: grid; gap: 14px; }
+.ctl-none[hidden], .ctl-body[hidden] { display: none; }
+.ctl-none p { max-width: 68ch; }
+.ctl-head { display: grid; grid-template-columns: minmax(0, 340px) auto; justify-content: space-between; gap: 12px; align-items: end; }
+.ctl-steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; max-width: 80ch; }
+.ctl-edit { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.ctl-fields { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 220px); gap: 14px; }
+@media (max-width: 760px) { .ctl-head, .ctl-fields { grid-template-columns: minmax(0, 1fr); } }
+#ctlExtra:empty { display: none; }
+.xl-scroll { overflow-x: auto; }
+.xl-panel { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 20px; min-width: 780px; background: var(--xl-body); color: var(--xl-ink); border-radius: 10px; padding: 18px; }
+.xl-main { display: grid; gap: 16px; }
+.xl-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px 10px; }
+.xl-ctl { background: none; border: 0; padding: 4px 0; color: inherit; cursor: pointer; display: grid; justify-items: center; align-content: start; gap: 7px; font: inherit; border-radius: 6px; }
+.xl-ctl.on { background: rgba(255, 255, 255, .11); box-shadow: 0 0 0 2px var(--xl-ink); }
+.xl-cap { font: 500 11px/1.2 var(--font-mono); text-align: center; min-height: 2.4em; max-width: 100%; overflow-wrap: anywhere; }
+.xl-enc .xl-face { width: 38px; height: 38px; margin: 3px; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #4b525a 0 48%, #22262a 50% 100%); box-shadow: 0 0 0 3px var(--cat, #4a5057); }
+.xl-fader .xl-face { width: 26px; height: 84px; background: linear-gradient(#111417, #111417) center / 4px 100% no-repeat; position: relative; }
+.xl-fader .xl-face::after { content: ""; position: absolute; left: 0; right: 0; top: 30px; height: 20px; border-radius: 3px; background: #c9ced3; box-shadow: inset 0 -5px 0 var(--cat, #8a929a); }
+.xl-btn .xl-face, .xl-side .xl-face { width: 100%; max-width: 64px; height: 22px; border-radius: 4px; background: var(--xl-key); box-shadow: inset 0 0 0 2px var(--cat, #4a5057); }
+.xl-side { display: grid; gap: 14px; align-content: start; }
+.xl-oled { background: #070809; color: #9fe6ff; font: 500 11px/1.5 var(--font-mono); border-radius: 4px; padding: 8px; min-height: 66px; }
+.xl-oled div:first-child { opacity: .75; }
+.xl-sidekeys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; align-items: start; }
+.xl-sidekeys[hidden] { display: none; }
+.xl-legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.xl-chip { font-size: 12.5px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); }
+.xl-chip::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--cat); margin-right: 6px; }
+.ctl-important { background: var(--accent-soft); border-radius: 4px; padding: 9px 12px; font-size: 14px; max-width: 84ch; }
 </style>
 </head>
 <body>
@@ -242,7 +280,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
   <header class="top">
     <div class="eyebrow">D-9000 BETA · disting NT</div>
     <h1>D-9000 Manager</h1>
-    <p class="lede">Kits and patterns for D-9000, as your module will see them. Everything happens in your browser: no file is uploaded anywhere.</p>
+    <p class="lede">Kits, patterns and a MIDI controller for D-9000, as your module will see them. Everything happens in your browser: no file is uploaded anywhere.</p>
   </header>
 
   <section class="start" id="start" aria-label="Open">
@@ -290,6 +328,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
     <nav class="tabs" role="tablist" aria-label="Pages">
       <button class="tab on" role="tab" id="tabKits" aria-controls="pageKits" aria-selected="true" type="button">Kits</button>
       <button class="tab" role="tab" id="tabPatterns" aria-controls="pagePatterns" aria-selected="false" type="button">Patterns</button>
+      <button class="tab" role="tab" id="tabController" aria-controls="pageController" aria-selected="false" type="button">Controller</button>
       <button class="tab" role="tab" id="tabCheck" aria-controls="pageCheck" aria-selected="false" type="button">Check <span class="badge" id="checkCount" hidden></span></button>
     </nav>
 
@@ -389,6 +428,47 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
           <p class="help">Click a step to set it, Shift + click for an accent, drag to paint. Click a drum's name to hear it. To copy steps, turn Mark on (or hold Alt) and drag over them; Paste puts them at the top left of the next mark. Space plays and stops.</p>
         </div>
         <p class="status" id="patStatus" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div id="pageController" role="tabpanel" aria-labelledby="tabController" hidden>
+      <section class="editor" aria-label="Controller">
+        <div id="ctlNone" class="ctl-none">
+          <h2>Play it with knobs</h2>
+          <p>Give the knobs, faders and buttons of a <b>Novation Launch Control XL 3</b> a job in D-9000: levels, decay, FX, mutes, patterns, kits. It works in every preset, and goes on the SD card with your kits.</p>
+          <p>It connects to the NT over MIDI TRS. Over USB it needs a computer or a USB host box in between, as the NT isn't a USB host.</p>
+          <div><button class="btn primary" id="ctlStart" type="button">Set up a Launch Control XL 3</button></div>
+          <p class="help">Another controller? The NT can map it itself: in the parameter view, press button 4 for Mappings and push the right encoder to learn. You do that once per preset.</p>
+        </div>
+        <div id="ctlBody" class="ctl-body" hidden>
+          <div class="ctl-head">
+            <div class="field"><label for="ctlSetup">Connected with</label><select id="ctlSetup">
+              <option value="cable">MIDI TRS, straight to the NT</option><option value="usb">USB through a computer, with lights</option></select></div>
+            <div class="btnrow">
+              <button class="btn" id="ctlSuggest" type="button">Suggested layout</button>
+              <button class="btn" id="ctlClear" type="button">Clear all</button>
+              <button class="btn danger" id="ctlRemove" type="button">Remove controller</button>
+            </div>
+          </div>
+          <p class="ctl-important"><b>Without a computer or a USB host box, a controller only works over MIDI TRS.</b> The NT isn't a USB host, so a USB cable straight from the controller to the NT does nothing. With a computer or host box in between, the MIDI TRS layout works over USB too.</p>
+          <ol class="ctl-steps" id="ctlSteps"></ol>
+          <p class="help" id="ctlUntried">The lights and the buttons on the left follow Novation's guide, but nobody has tried them on a real XL 3 yet. Tell us how it goes.</p>
+          <div class="xl-scroll"><div class="xl-panel">
+            <div class="xl-side"><div class="xl-oled" id="ctlOled" aria-hidden="true"></div><div class="xl-sidekeys" id="ctlSide"></div></div>
+            <div class="xl-main"><div class="xl-grid" id="ctlEnc"></div><div class="xl-grid" id="ctlFaders"></div><div class="xl-grid" id="ctlButtons"></div></div>
+          </div></div>
+          <div class="xl-legend" id="ctlLegend"></div>
+          <div class="ctl-edit" aria-live="polite">
+            <h3 id="ctlTitle"></h3>
+            <div class="ctl-fields">
+              <div class="field"><label for="ctlFn">Does</label><select id="ctlFn"></select></div>
+              <div class="field" id="ctlWhichField"><label for="ctlWhich" id="ctlWhichLabel">Which</label><select id="ctlWhich"></select></div>
+            </div>
+            <p class="help"><span id="ctlNote"></span> <span id="ctlMidi"></span></p>
+          </div>
+          <p class="help">A knob never makes a setting jump: it moves it from where it is, and after a full turn the two are together. The module's top line shows what you're turning.</p>
+          <p class="help" id="ctlExtra"></p>
+        </div>
       </section>
     </div>
 
@@ -1319,11 +1399,198 @@ var PDSynth = (function () {
 </script>
 <script>
 /*
+ * CONTROL.MAP: what each knob, fader and button of a MIDI controller does in D-9000. Reads and
+ * writes the file; src/controller.h has its format and src/D9000.cpp (kCtlFunctions) the
+ * functions, and test/controls.mjs checks that this file knows the same ones.
+ *
+ * A map is { setup: "cable" | "usb", jobs: { control: { fn, which, midi? } }, extra: [line] }.
+ * which counts from 0; midi is only there if it isn't what the controller sends by itself.
+ */
+"use strict";
+
+var Controls = (function () {
+  var FILE = "CONTROL.MAP", DEVICE = "Launch Control XL 3";
+  // drums in the order of the screen
+  var DRUMS = ["BD", "SNR", "CHH", "OHH", "CLP", "P1", "P2", "CYM"];
+
+  // ---------------------------------------------------------------- the Launch Control XL 3
+
+  var CONTROLS = [], byId = {};
+  function control(id, group, name, cc, side) { CONTROLS.push(byId[id] = { id: id, group: group, kind: group === "enc" || group === "fader" ? "value" : "action", name: name, cc: cc, usbOnly: !!side }); }
+  for (var r = 0; r < 3; r++) for (var c = 1; c <= 8; c++) control("E" + (r + 1) + "-" + c, "enc", "Knob " + c + ", row " + (r + 1), 12 + r * 8 + c);
+  for (var f = 1; f <= 8; f++) control("F" + f, "fader", "Fader " + f, 4 + f);
+  for (var b = 0; b < 2; b++) for (var d = 1; d <= 8; d++) control("B" + (b + 1) + "-" + d, "btn", "Button " + d + ", row " + (b + 1), 36 + b * 8 + d);
+  [["PGUP", "Page ▲", 106], ["PGDN", "Page ▼", 107], ["TRKL", "Track ◀", 103], ["TRKR", "Track ▶", 102], ["REC", "Record", 118], ["PLAY", "Play", 116], ["SOLO", "Solo / Arm", 65], ["MUTE", "Mute / Select", 66]]
+    .forEach(function (x) { control(x[0], "side", x[1], x[2], true); });
+
+  // Mode 16 sends everything on channel 16, and its buttons send 127 on one press and 0 on the
+  // next (tried on an XL 3). In DAW mode the numbers are the same, but the buttons
+  // are on channel 1 and the ones on the left work too. (Novation's user guide, page 88, and
+  // programmer's guide, page 9.)
+  function midiOf(setup, id) {
+    var k = byId[id];
+    return { type: "cc", ch: setup === "usb" && k.kind === "action" ? 1 : 16, num: k.cc, mode: setup === "cable" && k.kind === "action" ? "toggle" : "abs" };
+  }
+  function has(setup, id) { return !byId[id].usbOnly || setup === "usb"; }
+
+  // ---------------------------------------------------------------- the functions
+
+  var GROUPS = { drums: "Drums", patterns: "Patterns and kits", main: "Drum mix", fx: "FX", sampler: "Sampler" };
+  // name in the file, group, kind, name here, what there is to choose, colours (off, on: numbers in Novation's palette), note
+  var FNS = [
+    ["drum.level", "drums", "value", "Level", "drum"],
+    ["drum.pitch", "drums", "value", "Pitch", "drum"],
+    ["drum.decay", "drums", "value", "Decay", "drum"],
+    ["drum.drive", "drums", "value", "Drive", "drum"],
+    ["drum.tilt", "drums", "value", "Tilt", "drum", null, "Darker to the left, brighter to the right."],
+    ["drum.pan", "drums", "value", "Pan", "drum"],
+    ["drum.send", "drums", "value", "FX send", "drum", null, "How much of the drum goes to the FX."],
+    ["drum.mute", "drums", "action", "Mute", "drum", [23, 5], "Press again to bring it back. A muted drum is struck through on the module's screen."],
+    ["drum.hit", "drums", "action", "Play the drum", "drum", [47, 47]],
+    ["unmute", "drums", "action", "All mutes off", null, [1, 13]],
+    ["play", "patterns", "action", "Play / stop", null, [23, 21]],
+    ["pat.slot", "patterns", "action", "Pattern", "slot", [47, 45], "Starts when the one playing ends. While a chain plays, the chain decides."],
+    ["pat.next", "patterns", "action", "Next pattern", null, [1, 1]],
+    ["pat.prev", "patterns", "action", "Previous pattern", null, [1, 1]],
+    ["chain.entry", "patterns", "action", "Go to in the chain", "entry", [55, 53], "From the next bar, while the chain plays."],
+    ["chain.next", "patterns", "action", "Next in the chain", null, [55, 55], "From the next bar, while the chain plays."],
+    ["kit", "patterns", "action", "Kit", "kit", [1, 3]],
+    ["kit.next", "patterns", "action", "Next kit", null, [1, 1]],
+    ["kit.prev", "patterns", "action", "Previous kit", null, [1, 1]],
+    ["pat.tempo", "patterns", "value", "Tempo", null, null, "All the way left: each pattern's own tempo."],
+    ["pat.swing", "patterns", "value", "Swing", null, null, "All the way left: each pattern's own swing."],
+    ["main.out", "main", "value", "Volume"],
+    ["main.low", "main", "value", "Low shelf"],
+    ["main.high", "main", "value", "High shelf"],
+    ["comp.threshold", "main", "value", "Comp threshold", null, null, "All the way right: the compressor is off."],
+    ["comp.ratio", "main", "value", "Comp ratio"],
+    ["comp.attack", "main", "value", "Comp attack"],
+    ["comp.mix", "main", "value", "Comp mix"],
+    ["comp.out", "main", "value", "Comp gain"],
+    ["fx.drive", "fx", "value", "Drive"],
+    ["fx.colour", "fx", "value", "Drive colour"],
+    ["fx.tone", "fx", "value", "Drive tone"],
+    ["fx.hicut", "fx", "value", "Drive high cut"],
+    ["fx.drivemix", "fx", "value", "Drive mix"],
+    ["rev.mix", "fx", "value", "Reverb mix"],
+    ["rev.input", "fx", "value", "Reverb input"],
+    ["rev.decay", "fx", "value", "Reverb decay"],
+    ["rev.size", "fx", "value", "Reverb size"],
+    ["rev.predelay", "fx", "value", "Reverb predelay"],
+    ["rev.damp", "fx", "value", "Reverb damping"],
+    ["rev.tilt", "fx", "value", "Reverb tilt"],
+    ["rev.spin", "fx", "value", "Reverb spin"],
+    ["dly.mix", "fx", "value", "Delay mix"],
+    ["dly.input", "fx", "value", "Delay input"],
+    ["dly.time", "fx", "value", "Delay time", null, null, "Note values when the delay follows MIDI clock."],
+    ["dly.feedback", "fx", "value", "Delay feedback"],
+    ["dly.stereo", "fx", "value", "Delay stereo"],
+    ["dly.tone", "fx", "value", "Delay tone"],
+    ["dly.wobble", "fx", "value", "Delay wobble"],
+    ["dly.dirt", "fx", "value", "Delay dirt"],
+    ["tape.comp", "fx", "value", "Tape comp"],
+    ["tape.drive", "fx", "value", "Tape drive"],
+    ["tape.wow", "fx", "value", "Tape wow"],
+    ["tape.mix", "fx", "value", "Tape mix"],
+    ["fx.input", "fx", "value", "FX input level"],
+    ["fx.out", "fx", "value", "FX volume"],
+    ["smp.level", "sampler", "value", "Level", "voice"],
+    ["smp.pitch", "sampler", "value", "Pitch", "voice"],
+    ["smp.attack", "sampler", "value", "Attack", "voice"],
+    ["smp.release", "sampler", "value", "Release", "voice"],
+    ["smp.drive", "sampler", "value", "Drive", "voice"],
+    ["smp.tilt", "sampler", "value", "Tilt", "voice"],
+    ["smp.pan", "sampler", "value", "Pan", "voice"],
+    ["smp.send", "sampler", "value", "FX send", "voice"],
+    ["smp.mute", "sampler", "action", "Mute", "voice", [23, 5], "New notes are silent; the ones sounding ring out."],
+    ["smp.out", "sampler", "value", "Sampler volume"],
+  ].map(function (x) { return { id: x[0], group: x[1], kind: x[2], name: x[3], per: x[4] || null, light: x[5] || null, note: x[6] || "" }; });
+  var fn = {};
+  FNS.forEach(function (x) { fn[x.id] = x; });
+  var COUNT = { drum: 8, voice: 8, slot: 64, entry: 64, kit: 128 };
+
+  function whichName(per, i) { return per === "drum" ? DRUMS[i] : per === "voice" ? "S" + (i + 1) : per === "slot" ? "P" + (i + 1) : String(i + 1); }
+  // "SNR Decay", "P3", "Kit 2"
+  function label(job) {
+    var x = job && fn[job.fn];
+    if (!x) return "";
+    if (x.id === "pat.slot") return "Pattern " + whichName("slot", job.which);
+    if (x.id === "chain.entry") return "Chain " + (job.which + 1);
+    if (x.per === "kit") return "Kit " + (job.which + 1);
+    return x.id === "drum.hit" ? "Play " + DRUMS[job.which] : (x.per ? whichName(x.per, job.which) + " " : "") + x.name;
+  }
+
+  // ---------------------------------------------------------------- the suggested layout
+
+  function suggested(setup) {
+    var jobs = {};
+    function put(id, f, which) { jobs[id] = { fn: f, which: which || 0 }; }
+    var fx = ["fx.drive", "rev.mix", "rev.decay", "dly.mix", "dly.time", "dly.feedback", "comp.threshold", "pat.tempo"];
+    for (var i = 0; i < 8; i++) {
+      put("E1-" + (i + 1), "drum.decay", i);
+      put("E2-" + (i + 1), "drum.send", i);
+      put("E3-" + (i + 1), fx[i]);
+      put("F" + (i + 1), "drum.level", i);
+      put("B1-" + (i + 1), "drum.mute", i);
+      put("B2-" + (i + 1), "pat.slot", i);
+    }
+    if (setup === "usb") { put("PLAY", "play"); put("PGUP", "kit.prev"); put("PGDN", "kit.next"); put("TRKL", "pat.prev"); put("TRKR", "pat.next"); put("SOLO", "unmute"); }
+    else { put("B2-1", "play"); for (i = 0; i < 5; i++) put("B2-" + (i + 2), "pat.slot", i); put("B2-7", "kit.prev"); put("B2-8", "kit.next"); }
+    return { setup: setup, jobs: jobs, extra: [] };
+  }
+
+  // ---------------------------------------------------------------- the file
+
+  function sameMidi(a, b) { return a.type === b.type && a.ch === b.ch && a.num === b.num && a.mode === b.mode; }
+
+  function write(map) {
+    var usb = map.setup === "usb";
+    var out = ["# What a MIDI controller does in D-9000. Made with the D-9000 Manager.", "device " + DEVICE, "lights " + (usb ? "usb" : "off")];
+    if (usb) out.push("# DAW mode on: lights, and the buttons on the left", "send 9F 0C 7F");
+    out.push("# map <control> <cc|note> <channel> <number> <abs|rel|toggle> <function> <which> [light off, on]");
+    CONTROLS.forEach(function (k) {
+      var j = map.jobs[k.id], x = j && fn[j.fn];
+      if (!x || !has(map.setup, k.id)) return;
+      var m = j.midi || midiOf(map.setup, k.id), w = ["map", k.id, m.type, m.ch, m.num, m.mode, x.id, x.per === "drum" ? DRUMS[j.which] : j.which + 1];
+      out.push(w.concat(usb && x.light ? x.light : []).join(" "));
+    });
+    return out.concat(map.extra).join("\n") + "\n";
+  }
+
+  function read(text) {
+    var map = { setup: "cable", jobs: {}, extra: [] }, lines = text.split(/\r\n|\r|\n/).map(function (l) { return l.trim().split(/[ \t]+/); });
+    lines.forEach(function (w) { if (w[0] === "lights" && w[1] !== "off") map.setup = "usb"; });
+    lines.forEach(function (w) {
+      if (w[0] !== "map") return;
+      var k = byId[w[1]], x = fn[w[6]], i = !x ? -1 : x.per === "drum" && DRUMS.indexOf((w[7] || "").toUpperCase()) >= 0 ? DRUMS.indexOf(w[7].toUpperCase()) : x.per === "drum" ? -1 : w[7] ? parseInt(w[7], 10) - 1 : 0;
+      // a line this page can't show is kept as it is
+      if (!k || !x || x.kind !== k.kind || !(i >= 0 && i < (x.per ? COUNT[x.per] : 1)) || map.jobs[k.id] || !has(map.setup, k.id)) { map.extra.push(w.join(" ")); return; }
+      var midi = { type: w[2], ch: parseInt(w[3], 10), num: parseInt(w[4], 10), mode: w[5] }, job = { fn: x.id, which: i };
+      if (!sameMidi(midi, midiOf(map.setup, k.id))) job.midi = midi;
+      map.jobs[k.id] = job;
+    });
+    return map;
+  }
+  // the same jobs on the other connection; the buttons only one of them has are forgotten there
+  function change(map, setup) {
+    var jobs = {};
+    Object.keys(map.jobs).forEach(function (id) { if (has(setup, id)) jobs[id] = { fn: map.jobs[id].fn, which: map.jobs[id].which }; });
+    return { setup: setup, jobs: jobs, extra: map.extra };
+  }
+
+  return { FILE: FILE, DEVICE: DEVICE, DRUMS: DRUMS, CONTROLS: CONTROLS, GROUPS: GROUPS, FNS: FNS, COUNT: COUNT, control: byId, fn: fn, has: has, midiOf: midiOf, whichName: whichName, label: label, suggested: suggested, write: write, read: read, change: change };
+})();
+
+if (typeof module !== "undefined") module.exports = Controls;
+</script>
+<script>
+/*
  * D-9000's folder on the SD card: reading it, and writing the changes back.
  *
  * A card is
  *   { mode: "direct" | "files" | "new", root, samples, own (folder handles, direct only), plugin,
- *     kits: [kit], lib: { state, patterns, dirty }, removed: [kit] }
+ *     kits: [kit], lib: { state, patterns, dirty }, map, mapWas, removed: [kit] }
+ * map is the controller's (js/controls.js), or null; mapWas its file as it would be written unchanged
  * a kit
  *   { name, orig (its name on the SD card, or null), files: [file], extras: [{ path, file }] }
  * and a file
@@ -1343,7 +1610,7 @@ var Card = (function () {
   async function childFile(dir, name) { try { return await (await dir.getFileHandle(name)).getFile(); } catch (e) { return null; } }
   async function entries(dir) { var out = []; for await (var e of dir.values()) out.push(e); return out; }
   function empty(mode) {
-    return { mode: mode, root: null, samples: null, own: null, plugin: null, kits: [], removed: [], lib: { state: "none", patterns: [], dirty: false } };
+    return { mode: mode, root: null, samples: null, own: null, plugin: null, kits: [], removed: [], lib: { state: "none", patterns: [], dirty: false }, map: null, mapWas: null };
   }
 
   // ---------------------------------------------------------------- reading
@@ -1357,10 +1624,17 @@ var Card = (function () {
     } catch (e) { card.lib.state = "bad"; card.lib.error = e instanceof RangeError ? "The file is damaged." : e.message; }
   }
 
-  // "v0.9.0-beta.3" from the plug-in file
-  async function pluginVersion(file) {
+  async function readMap(card, blob) {
+    if (blob) card.map = Controls.read(await blob.text());
+    card.mapWas = mapText(card);
+  }
+  function mapText(card) { return card.map ? Controls.write(card.map) : null; }
+
+  // "v0.9.0-beta.3" from the plug-in file, and whether it's new enough to read CONTROL.MAP
+  async function readPlugin(card, file) {
     var s = new TextDecoder("latin1").decode(await file.arrayBuffer()), m = /v(\d+\.\d+\.\d+(?:-[a-z0-9.]+)?)\0/.exec(s);
-    return m ? m[1] : "an unknown version";
+    card.plugin = m ? m[1] : "an unknown version";
+    card.pluginMaps = s.indexOf("/" + Controls.FILE) >= 0;
   }
 
   // the SD card, its samples folder, or D-9000's own folder
@@ -1379,7 +1653,7 @@ var Card = (function () {
   }
 
   async function read(card) {
-    card.kits = []; card.removed = []; card.lib = { state: "none", patterns: [], dirty: false };
+    card.kits = []; card.removed = []; card.lib = { state: "none", patterns: [], dirty: false }; card.map = null; card.mapWas = null;
     if (card.own) {
       for (var e of await entries(card.own)) {
         if (e.kind !== "directory" || e.name[0] === ".") continue;
@@ -1392,6 +1666,7 @@ var Card = (function () {
         card.kits.push(kit);
       }
       await readLib(card, await childFile(card.own, LIB), "own");
+      await readMap(card, await childFile(card.own, Controls.FILE));
     }
     if (card.lib.state === "none" && card.samples) {
       var dk = await child(card.samples, "DrumkitLib");
@@ -1399,7 +1674,8 @@ var Card = (function () {
     }
     if (card.root) {
       var p = await child(card.root, "programs"), pl = p && await child(p, "plug-ins"), o = pl && await childFile(pl, "D9000.o");
-      card.plugin = o ? await pluginVersion(o) : null;
+      card.plugin = null;
+      if (o) await readPlugin(card, o);
     }
     sortKits(card);
   }
@@ -1413,10 +1689,10 @@ var Card = (function () {
       return null;
     }).filter(Boolean);
     if (!own.length) throw new Error("That isn't the D-9000 folder. Open the SD card, then samples, and choose the folder D-9000.");
-    var libFile = null;
+    var libFile = null, mapFile = null;
     own.forEach(function (x) {
       if (x.p.some(function (s) { return s[0] === "."; })) return;
-      if (x.p.length === 1) { if (same(x.p[0], LIB)) libFile = x.file; return; }
+      if (x.p.length === 1) { if (same(x.p[0], LIB)) libFile = x.file; if (same(x.p[0], Controls.FILE)) mapFile = x.file; return; }
       var kit = card.kits.filter(function (k) { return k.name === x.p[0]; })[0];
       if (!kit) card.kits.push(kit = { name: x.p[0], orig: x.p[0], files: [], extras: [] });
       if (x.p.length === 2 && Kit.isWav(x.p[1])) kit.files.push({ name: x.p[1], orig: x.p[1], blob: function () { return Promise.resolve(x.file); } });
@@ -1425,6 +1701,7 @@ var Card = (function () {
     card.kits.forEach(sortFiles);
     sortKits(card);
     await readLib(card, libFile, "own");
+    await readMap(card, mapFile);
     return card;
   }
 
@@ -1437,7 +1714,7 @@ var Card = (function () {
     return kit.orig !== kit.name || removedFiles(kit).length > 0 || kit.files.some(function (f) { return f.orig !== f.name || f.edited; });
   }
   function changes(card) {
-    var out = { added: [], renamed: [], edited: [], removed: card.removed.slice(), moved: [], lib: card.lib.dirty };
+    var out = { added: [], renamed: [], edited: [], removed: card.removed.slice(), moved: [], lib: card.lib.dirty, map: mapText(card) !== card.mapWas };
     card.kits.forEach(function (k) {
       if (k.orig === null) out.added.push(k);
       else if (k.orig !== k.name) out.renamed.push(k);
@@ -1448,7 +1725,7 @@ var Card = (function () {
       var now = card.kits.findIndex(function (k) { return k.orig === orig; });
       if (now >= 0 && now !== i) out.moved.push({ kit: card.kits[now], from: i + 1, to: now + 1 });
     });
-    out.any = !!(out.added.length || out.renamed.length || out.edited.length || out.removed.length || out.lib);
+    out.any = !!(out.added.length || out.renamed.length || out.edited.length || out.removed.length || out.lib || out.map);
     return out;
   }
   // remembers the card as it is now, to compare with
@@ -1531,6 +1808,12 @@ var Card = (function () {
       await writeFile(card.own, LIB, new Blob([lib]));
       card.lib.dirty = false; card.lib.state = "own";
     }
+    if (c.map) {
+      progress("Writing the controller…");
+      if (card.map) await writeFile(card.own, Controls.FILE, new Blob([mapText(card)]));
+      else await removeEntry(card.own, Controls.FILE);
+      card.mapWas = mapText(card);
+    }
     while (card.removed.length) { progress("Deleting " + card.removed[0].orig + "…"); await removeEntry(card.own, card.removed[0].orig); card.removed.shift(); }
     await read(card);
     settle(card);
@@ -1571,6 +1854,7 @@ var Card = (function () {
       for (var x of k.extras) if (x.file) await add(k.name + "/" + x.path, x.file);
     }
     if (card.lib.patterns.length) out.push({ path: "D-9000/" + LIB, bytes: libBytes(card) });
+    if (card.map) await add(Controls.FILE, new Blob([mapText(card)]));
     return makeZip(out);
   }
 
@@ -1687,6 +1971,7 @@ var App = (function () {
     if (c.edited.length) item("Changed: " + names(c.edited));
     c.renamed.forEach(function (k) { item("Renamed: " + k.orig + " to " + k.name); });
     if (c.removed.length) item("Deleted, with everything in them: " + c.removed.map(function (k) { return k.orig; }).join(", "));
+    if (c.map) item(card.map ? "Controller: " + Controls.DEVICE + ", " + plural(Object.keys(card.map.jobs).length, "control") : "Controller: removed");
     if (c.lib) item("Patterns: " + card.lib.patterns.length + " in DRUMS.LIB" + (card.lib.state === "own" ? " (the old file is kept as DRUMS.BAK)" : ""));
     var body = [el("h3", null, "Save to the SD card"), list];
     if (c.removed.length || c.renamed.length) body.push("NT presets find a kit by its name. Those made with a kit you renamed or deleted won't find it.");
@@ -1719,7 +2004,7 @@ var App = (function () {
 
   // ---------------------------------------------------------------- drawing
 
-  function render() { if (!card) return; renderBar(); renderKits(); renderKit(); Patterns.render(); check(); }
+  function render() { if (!card) return; renderBar(); renderKits(); renderKit(); Patterns.render(); Controller.render(); check(); }
   function changed() { renderBar(); renderKits(); check(); }
 
   function renderBar() {
@@ -1730,18 +2015,20 @@ var App = (function () {
     if (c.any) meta.push("changes not saved");
     $("cardMeta").textContent = meta.join(" · ");
     $("save").textContent = direct ? "Save to SD card" : "Download zip";
-    $("save").disabled = busy || (direct ? !c.any : !card.kits.length && !card.lib.patterns.length);
+    $("save").disabled = busy || (direct ? !c.any : !card.kits.length && !card.lib.patterns.length && !card.map);
     $("undoAll").disabled = busy || !c.any;
+    if (c.any && $("status").classList.contains("ok")) say("status", "");        // "Saved" is no longer true
     $("reopen").disabled = busy;
   }
 
   function show(p) {
     page = p;
-    ["Kits", "Patterns", "Check"].forEach(function (n) {
+    ["Kits", "Patterns", "Controller", "Check"].forEach(function (n) {
       $("page" + n).hidden = n !== p; $("tab" + n).classList.toggle("on", n === p); $("tab" + n).setAttribute("aria-selected", n === p);
     });
     if (p !== "Patterns") Patterns.stop();
     if (p === "Patterns") Patterns.render();
+    if (p === "Controller") Controller.render();
     if (p === "Kits") renderKit();
   }
 
@@ -2116,6 +2403,12 @@ var App = (function () {
     else if (!c.lib.patterns.length) add("note", "Patterns", "There's no pattern library (DRUMS.LIB). The drums still play from MIDI and gates.");
     else if (c.lib.state === "performer" && !c.lib.dirty) add("note", "Patterns", "D-9000 uses the Conducting Performer's library in samples/DrumkitLib. If you change a pattern here, D-9000 gets its own copy and the Performer's stays as it is.");
     else if (DrumLib.writeLibrary(c.lib.patterns).length > Card.LIB_MAX) add("bad", "Patterns", "The library is over 64 KB, and D-9000 won't read it. Delete some patterns.");
+    if (c.map) {
+      var many = c.kits.length, late = Object.keys(c.map.jobs).filter(function (id) { var j = c.map.jobs[id]; return j.fn === "kit" && j.which >= many; });
+      if (c.plugin && !c.pluginMaps) add("bad", "Controller", "D-9000 " + c.plugin + " doesn't know controllers yet. It needs a newer version, from the D-9000 page linked below.");
+      if (!Object.keys(c.map.jobs).length && !c.map.extra.length) add("note", "Controller", "None of its controls has a job.");
+      if (late.length) add("note", "Controller", late.map(function (id) { return Controls.control[id].name + " picks kit " + (c.map.jobs[id].which + 1); }).join(", ") + ", and there are only " + plural(many, "kit") + ".");
+    }
     if (turn !== checking) return;
     var bad = out.filter(function (x) { return x.level === "bad"; }).length;
     issues = out;
@@ -2145,7 +2438,7 @@ var App = (function () {
     $("openFolder").addEventListener("change", function () { openList(pathsOf(this)); this.value = ""; });
     $("save").addEventListener("click", save);
     $("undoAll").addEventListener("click", undoAll);
-    ["Kits", "Patterns", "Check"].forEach(function (n) { $("tab" + n).addEventListener("click", function () { show(n); }); });
+    ["Kits", "Patterns", "Controller", "Check"].forEach(function (n) { $("tab" + n).addEventListener("click", function () { show(n); }); });
     $("kitNew").addEventListener("click", function () { addKit("New kit", []); $("kitName").focus(); $("kitName").select(); });
     $("kitFolder").addEventListener("change", function () { addFolders(pathsOf(this)); this.value = ""; });
     $("kitName").addEventListener("change", function () { rename(this.value); this.value = kit() ? kit().name : ""; });
@@ -2521,6 +2814,126 @@ var Patterns = (function () {
   });
 
   return { reset: reset, render: render, stop: stop, importFiles: importFiles };
+})();
+</script>
+<script>
+/*
+ * The Controller page: gives each control of the Launch Control XL 3 a job. The map is in
+ * App.card().map (null: no controller) and is saved with the SD card as CONTROL.MAP.
+ */
+"use strict";
+
+var Controller = (function () {
+  var $ = App.$, el = App.el, C = Controls, sel = "E1-1", parked = {};
+
+  function map() { var c = App.card(); return c && c.map; }
+  function set(m) { App.card().map = m; render(); App.changed(); }
+
+  var STEPS = {
+    cable: [
+      "Connect the XL 3's <b>MIDI Out</b> (the round 5-pin socket) to the NT's <b>MIDI TRS input</b> with a 5-pin to TRS type A cable or adapter. The input is a socket on the small breakout panel that came with the NT, wired as its manual shows.",
+      "Power the XL 3 through its USB socket. A phone charger will do.",
+      "On the XL 3, press <b>Mode</b>, then the <b>last of the 16 buttons</b> (mode 16), then Mode again. There's nothing to set up in Novation Components. The knobs, faders and 16 buttons work this way; Play, Record, Page and Track send nothing over MIDI TRS.",
+      "Save here, put the SD card back and restart the NT. On D-9000, the <b>SYSTEM</b> tab (DRUMS MASTER, encoder R to the right) then shows the XL 3, and each message as it arrives.",
+    ],
+    usb: [
+      "Connect both the XL 3 and the NT to a computer by USB.",
+      "In a MIDI routing program, send the XL 3's <b>DAW</b> port to the NT, and the NT back to the XL 3's DAW port.",
+      "Save here, put the SD card back and restart the NT. D-9000 switches the XL 3 to its DAW mode itself.",
+    ],
+  };
+
+  function face(k) {
+    var b = el("button", "xl-ctl xl-" + k.group);
+    b.type = "button"; b.id = "ctl-" + k.id;
+    b.append(el("span", "xl-face"), el("span", "xl-cap"));
+    b.addEventListener("click", function () { sel = k.id; render(); });
+    return b;
+  }
+
+  function render() {
+    if (!App.card()) return;
+    var m = map();
+    $("ctlNone").hidden = !!m; $("ctlBody").hidden = !m;
+    if (!m) return;
+    if (!C.has(m.setup, sel)) sel = "E1-1";
+    $("ctlSetup").value = m.setup;
+    $("ctlSteps").innerHTML = STEPS[m.setup].map(function (s) { return "<li>" + s + "</li>"; }).join("");
+    $("ctlUntried").hidden = m.setup !== "usb";
+    $("ctlSide").hidden = m.setup !== "usb";
+    C.CONTROLS.forEach(function (k) {
+      var b = $("ctl-" + k.id), j = m.jobs[k.id], x = j && C.fn[j.fn], text = C.label(j);
+      b.dataset.cat = x ? x.group : "";
+      b.classList.toggle("on", k.id === sel);
+      b.setAttribute("aria-pressed", k.id === sel);
+      b.setAttribute("aria-label", k.name + ": " + (text || "nothing"));
+      b.title = k.name + ": " + (text || "nothing");
+      b.lastChild.textContent = text || (k.group === "side" ? k.name : "");
+    });
+    var k = C.control[sel], job = m.jobs[sel], x = job && C.fn[job.fn], midi = job && job.midi || C.midiOf(m.setup, sel);
+    $("ctlOled").replaceChildren(el("div", null, k.name), el("div", null, C.label(job) || "Nothing"));
+    $("ctlTitle").textContent = k.name;
+    $("ctlMidi").textContent = "Sends " + (midi.type === "cc" ? "CC " : "note ") + midi.num + " on channel " + midi.ch + ".";
+    var none = el("option", null, "Nothing"); none.value = "";
+    $("ctlFn").replaceChildren.apply($("ctlFn"), [none].concat(Object.keys(C.GROUPS).map(function (g) {
+      var og = el("optgroup"); og.label = C.GROUPS[g];
+      C.FNS.forEach(function (y) { if (y.group === g && y.kind === k.kind) { var o = el("option", null, y.name); o.value = y.id; og.append(o); } });
+      return og;
+    }).filter(function (g) { return g.children.length; })));
+    $("ctlFn").value = x ? x.id : "";
+    $("ctlWhichField").hidden = !(x && x.per);
+    if (x && x.per) {
+      var kits = App.card().kits, opts = [];
+      for (var i = 0; i < C.COUNT[x.per]; i++) {
+        if (x.per === "kit" && i >= kits.length && i !== job.which) continue;
+        var o = el("option", null, x.per === "kit" ? (i + 1) + (kits[i] ? "  " + kits[i].name : "") : C.whichName(x.per, i));
+        o.value = i; opts.push(o);
+      }
+      $("ctlWhich").replaceChildren.apply($("ctlWhich"), opts);
+      $("ctlWhich").value = job.which;
+      $("ctlWhichLabel").textContent = { drum: "Drum", voice: "Voice", slot: "Slot", entry: "Place in the chain", kit: "Kit" }[x.per];
+    }
+    $("ctlNote").textContent = x ? x.note : k.kind === "value" ? "Choose what this knob or fader moves." : "Choose what a press does.";
+    $("ctlExtra").textContent = m.extra.length ? "The file also has " + App.plural(m.extra.length, "line") + " this page can't show. They stay as they are." : "";
+  }
+
+  function job(j) {
+    var m = map(), jobs = Object.assign({}, m.jobs);
+    if (j) { if (jobs[sel] && jobs[sel].midi) j.midi = jobs[sel].midi; jobs[sel] = j; } else delete jobs[sel];
+    set({ setup: m.setup, jobs: jobs, extra: m.extra });
+  }
+  // the drum or voice in the same column, so a row is quickly filled
+  function firstWhich(x) {
+    var old = map().jobs[sel], col = /(\d)$/.exec(sel);
+    if (!x.per) return 0;
+    if (old && C.fn[old.fn].per === x.per) return old.which;
+    var i = col ? parseInt(col[1], 10) - 1 : 0;
+    return x.per === "kit" ? Math.min(i, Math.max(0, App.card().kits.length - 1)) : i;
+  }
+
+  C.CONTROLS.forEach(function (k) { $({ enc: "ctlEnc", fader: "ctlFaders", btn: "ctlButtons", side: "ctlSide" }[k.group]).append(face(k)); });
+  Object.keys(C.GROUPS).forEach(function (g) { var s = el("span", "xl-chip", C.GROUPS[g]); s.dataset.cat = g; $("ctlLegend").append(s); });
+  $("ctlStart").addEventListener("click", function () { parked = {}; set(C.suggested("cable")); });
+  $("ctlSetup").addEventListener("change", function () {
+    // going back brings the other connection's buttons back
+    var m = map(), to = this.value, was = parked[to], next = C.change(m, to);
+    parked[m.setup] = m;
+    if (was) Object.keys(was.jobs).forEach(function (id) { if (!C.has(m.setup, id)) next.jobs[id] = was.jobs[id]; });
+    set(next);
+  });
+  $("ctlFn").addEventListener("change", function () { var x = C.fn[this.value]; job(x ? { fn: x.id, which: firstWhich(x) } : null); });
+  $("ctlWhich").addEventListener("change", function () { job({ fn: map().jobs[sel].fn, which: parseInt(this.value, 10) }); });
+  $("ctlSuggest").addEventListener("click", async function () {
+    if (await App.ask("Give every control the job from the suggested layout? Your own choices go.", "Use the suggestion")) set(C.suggested(map().setup));
+  });
+  $("ctlClear").addEventListener("click", async function () {
+    if (await App.ask("Take the job from every control?", "Clear all")) set({ setup: map().setup, jobs: {}, extra: [] });
+  });
+  $("ctlRemove").addEventListener("click", async function () {
+    if (await App.ask("Remove the controller? D-9000 then treats it like any other MIDI. Its file is deleted from the SD card when you save.", "Remove")) set(null);
+  });
+
+  return { render: render };
 })();
 </script>
 </body>
