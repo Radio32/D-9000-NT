@@ -15,21 +15,21 @@ It has its own screen: the encoders choose what you work on, the three pots chan
 
 ![The DRUMS page while a pattern plays, with the bass drum selected](docs/img/drums.png)
 
-**[Download beta 3 (zip)](../../releases/download/v0.9.0-beta.3/D-9000-0.9.0-beta.3.zip)** ·
-**[D-9000 Manager](https://radio32.github.io/D-9000-NT/)** (make kits and patterns in your browser) ·
+**[Download beta 4 (zip)](../../releases/download/v0.9.0-beta.4/D-9000-0.9.0-beta.4.zip)** ·
+**[D-9000 Manager](https://radio32.github.io/D-9000-NT/)** (make kits and patterns, and set up a controller, in your browser) ·
 **[Quick reference](QUICK-REFERENCE.md)** · [All releases](../../releases)
 
 **On this page:** [Install](#install) · [Your first beat](#your-first-beat) ·
 [Finding your way](#finding-your-way) · [Kits](#kits) · [Patterns and songs](#patterns-and-songs) ·
 [Sampler](#sampler) · [FX](#fx) · [Inputs, outputs and MIDI](#inputs-outputs-and-midi) ·
-[If something's wrong](#if-somethings-wrong)
+[Knobs and faders](#knobs-and-faders) · [If something's wrong](#if-somethings-wrong)
 
 ## Install
 
 You need a disting NT with firmware **1.20 or later** (a beta when this was written). On older
 firmware the plug-in won't load.
 
-1. Download the [zip](../../releases/download/v0.9.0-beta.3/D-9000-0.9.0-beta.3.zip) and unzip it.
+1. Download the [zip](../../releases/download/v0.9.0-beta.4/D-9000-0.9.0-beta.4.zip) and unzip it.
    It has the plug-in, six kits and 16 patterns.
 2. Turn the NT off and put its SD card in your computer.
 3. Copy two things onto the SD card:
@@ -185,6 +185,32 @@ These are only where things start: every input and output can be moved.
 |---|---|---|---|---|---|---|---|
 | 36 | 38 | 39 | 42 | 46 | 37 | 45 | 49 |
 
+## Knobs and faders
+
+![The Controller page in the D-9000 Manager, with a job for each control of the Launch Control XL 3](docs/img/controller.png)
+
+You can play D-9000 from a **Novation Launch Control XL 3**: levels, decay and FX on the knobs and
+faders, mutes and patterns on the buttons. It works in every preset.
+
+> **Without a computer or a USB host box, a controller only works over MIDI TRS.** The NT isn't a USB
+> host, so a USB cable straight from the controller to the NT does nothing.
+
+1. In the [D-9000 Manager](https://radio32.github.io/D-9000-NT/), open your SD card, go to
+   **Controller** and press **Set up a Launch Control XL 3**. Change what you like and press Save.
+2. Connect the XL 3's **MIDI Out** to the NT's **MIDI TRS input**, with a 5-pin to TRS type A cable or
+   adapter. The input is a socket on the breakout panel that came with the NT, wired as the NT's manual
+   shows. Power the XL 3 through its USB socket; a phone charger will do.
+3. On the XL 3, press **Mode**, then the last of the 16 buttons (**mode 16**), then Mode again.
+
+The top line of the screen shows what you're turning. A knob never makes a setting jump: it moves it
+from where it is. A muted drum's name is struck through.
+
+Over MIDI TRS you get the 24 knobs, 8 faders and 16 buttons. The XL 3's own Play, Record, Page and
+Track buttons send nothing there, so Play is on the first button of the bottom row.
+
+**Another controller?** Use the NT's own mapping: in the parameter view, press button 4 for Mappings and
+push encoder R to learn. That's kept in the preset.
+
 ## If something's wrong
 
 | What you see | What to do |
@@ -195,6 +221,7 @@ These are only where things start: every input and output can be moved.
 | `CAN'T READ` | That WAV file is damaged or of a kind the NT can't play |
 | `CUT SHORT` | The sounds are too long for the memory. Use shorter ones, or raise **Drum memory MB** when you add D-9000 |
 | `NOT FOUND` on PATTERN | There's no `DRUMS.LIB` in `samples/D-9000` |
+| The controller does nothing | Go to DRUMS **MASTER** and turn encoder R all the way right, to **SYSTEM**. It shows the controller it has a map for, and the last MIDI message. No message: check the cable, the breakout panel and mode 16 |
 | New kits don't show up | The NT looks for sounds when it starts, so turn it off and on |
 | A kit from `samples` is missing from KIT | When there are kits in `samples/D-9000`, KIT shows only those. Copy the folder there. Presets that use the old one still work |
 
