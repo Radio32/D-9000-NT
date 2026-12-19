@@ -2383,7 +2383,10 @@ var App = (function () {
     function add(level, about, text, k) { out.push({ level: level, about: about, text: text, kit: k }); }
     if (c.root && !c.plugin) add("bad", "Plug-in", "There's no D9000.o in programs/plug-ins. Copy it there from the D-9000 zip.");
     if (c.root && c.plugin) add("good", "Plug-in", "D-9000 " + c.plugin + " is in programs/plug-ins.");
-    if (!c.kits.length) add("bad", "Kits", "There are no kits in samples/D-9000. D-9000 then shows every folder in samples as a kit.");
+    var blank = c.mode === "new" && !c.kits.length;		// started without an SD card, nothing made yet
+    if (blank) add("note", "Kits", "No kits yet. Press New on Kits, or drop a folder of WAV files there.");
+    else if (!c.kits.length) add("bad", "Kits", c.own ? "There are no kits in samples/D-9000. D-9000 then shows every folder in samples as a kit."
+      : "There's no D-9000 folder in samples. Make a kit here and save, and the folder is made. Until then D-9000 shows every folder in samples as a kit.");
     for (var i = 0; i < c.kits.length; i++) {
       var k = c.kits[i], a = assigned(k), bytes = 0, missing = [];
       if (!k.files.length) { add("bad", k.name, "The folder has no WAV files.", k); continue; }
@@ -2400,7 +2403,8 @@ var App = (function () {
       if (i === 128) add("note", "MIDI", "Program change reaches the first 128 kits. The rest can be picked on the module.");
     }
     if (c.lib.state === "bad") add("bad", "Patterns", "DRUMS.LIB can't be read. " + c.lib.error);
-    else if (!c.lib.patterns.length) add("note", "Patterns", "There's no pattern library (DRUMS.LIB). The drums still play from MIDI and gates.");
+    else if (!c.lib.patterns.length) add("note", "Patterns", c.mode === "new" ? "No patterns yet. Press New on Patterns, or import a MIDI file."
+      : "There's no pattern library (DRUMS.LIB). The drums still play from MIDI and gates.");
     else if (c.lib.state === "performer" && !c.lib.dirty) add("note", "Patterns", "D-9000 uses the Conducting Performer's library in samples/DrumkitLib. If you change a pattern here, D-9000 gets its own copy and the Performer's stays as it is.");
     else if (DrumLib.writeLibrary(c.lib.patterns).length > Card.LIB_MAX) add("bad", "Patterns", "The library is over 64 KB, and D-9000 won't read it. Delete some patterns.");
     if (c.map) {
@@ -2413,8 +2417,8 @@ var App = (function () {
     var bad = out.filter(function (x) { return x.level === "bad"; }).length;
     issues = out;
     $("checkCount").hidden = !bad; $("checkCount").textContent = bad;
-    $("checkHead").textContent = bad ? plural(bad, "problem") + " to look at" : "Ready for the module";
-    if (!bad) out.unshift({ level: "good", about: "Kits", text: "All sounds can be played, and every kit fits the memory." });
+    $("checkHead").textContent = bad ? plural(bad, "problem") + " to look at" : blank ? "Nothing to check yet" : "Ready for the module";
+    if (!bad && !blank) out.unshift({ level: "good", about: "Kits", text: "All sounds can be played, and every kit fits the memory." });
     $("checks").replaceChildren.apply($("checks"), out.sort(function (x, y) { var o = ["bad", "note", "good"]; return o.indexOf(x.level) - o.indexOf(y.level); }).map(function (x) {
       var li = el("li", x.level);
       li.append(el("span", "kind", x.about), el("span", null, x.text));
